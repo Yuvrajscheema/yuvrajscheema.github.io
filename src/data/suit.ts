@@ -35,6 +35,8 @@ export const suit: SuitTree[] = [
       { name: 'FreeRTOS', used: ['untitled-spacecraft'] },
       { name: 'STM32', used: ['UBC Thunderbikes', 'ardupilot-crazyflie'] },
       { name: 'ESP32', used: ['untitled-spacecraft', 'esp32-wifituner', 'ardupilot-crazyflie'] },
+      { name: 'DMA', used: ['drone-from-scratch', 'untitled-spacecraft', 'UBC Thunderbikes'] },
+      { name: 'LVGL', used: ['UBC Thunderbikes'] },
     ],
   },
   {
@@ -45,9 +47,12 @@ export const suit: SuitTree[] = [
     summary: 'Boards from schematic to bring-up, and the logic inside the FPGA.',
     upgrades: [
       { name: 'KiCad', used: ['drone-from-scratch', 'untitled-spacecraft'] },
+      { name: 'Altium', used: ['Reach Technologies'] },
       { name: 'Rigid-flex PCB', used: ['Reach Technologies'] },
       { name: 'Oscilloscope bring-up', used: ['Reach Technologies'] },
       { name: 'VHDL', used: ['Reach Technologies'] },
+      { name: 'Three-phase inverter', used: ['drone-from-scratch'] },
+      { name: 'BMS assembly', used: ['UBC Thunderbikes'] },
     ],
   },
   {
@@ -60,6 +65,8 @@ export const suit: SuitTree[] = [
       { name: 'PID', used: ['untitled-spacecraft', 'esp32-wifituner'] },
       { name: 'L1 adaptive', used: ['UOttawa Mechanical Engineering'] },
       { name: 'Field-oriented control', used: ['drone-from-scratch'] },
+      { name: 'Back-EMF observer', used: ['drone-from-scratch'] },
+      { name: 'Inverse kinematics', used: ['untitled-spacecraft'] },
       { name: 'MATLAB', used: ['UVic CFAR'] },
     ],
   },
@@ -71,11 +78,14 @@ export const suit: SuitTree[] = [
     summary: 'Buses, protocols and builds that tie the pieces together.',
     upgrades: [
       { name: 'CAN bus', used: ['UBC Thunderbikes'] },
+      { name: 'SPI', used: ['Reach Technologies'] },
       { name: 'MAVLink', used: ['ardupilot-crazyflie'] },
+      { name: 'UDP multicast', used: ['Reach Technologies'] },
       { name: 'ArduPilot', used: ['ardupilot-crazyflie'] },
       { name: 'Yocto', used: ['Reach Technologies'] },
       { name: 'Docker', used: ['Reach Technologies'] },
       { name: 'Linux', used: ['dotfiles', 'Reach Technologies'] },
+      { name: 'Nix', used: ['Reach Technologies'] },
     ],
   },
   {
@@ -90,6 +100,8 @@ export const suit: SuitTree[] = [
       { name: 'Odin', used: ['Reach Technologies'] },
       { name: 'OpenGL', used: ['Reach Technologies'] },
       { name: 'ROS', used: ['machine-learning-robot'] },
+      { name: 'Java', used: ['first-robotics'] },
+      { name: 'Lua', used: ['neovim-config'] },
     ],
   },
 ];

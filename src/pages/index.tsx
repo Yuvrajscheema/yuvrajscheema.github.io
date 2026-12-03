@@ -90,7 +90,7 @@ const Profile: MenuPage = () => {
               <h1 className="objective-title"><D>{profile.name}</D></h1>
               <ul className="objective-steps">
                 <li>{profile.title}</li>
-                <li>Engineering Physics, UBC, class of 2029</li>
+                <li>{profile.degree}</li>
                 <li>Now: {experiences[0].role} at {experiences[0].name}</li>
               </ul>
             </div>
@@ -178,6 +178,7 @@ const Profile: MenuPage = () => {
                 <h3 className="record-role"><D>{job.role}</D></h3>
                 <p className="record-meta">
                   <a href={job.url} target="_blank" rel="noopener noreferrer">{job.name}</a>
+                  <span>{job.location}</span>
                   <span>{job.start} to {job.end}</span>
                 </p>
                 <ul className="record-bullets">

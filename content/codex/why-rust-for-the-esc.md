@@ -5,7 +5,7 @@ date: 2026-10-05
 summary: Notes on writing sensorless field-oriented control for a custom three-phase ESC in Rust on an ARM Cortex-M33.
 ---
 
-> **Sample entry.** Based on the About section of this site. Replace it with your own notes.
+> **Sample entry.** Based on the About section of this site and the resume. Replace it with your own notes.
 
 ## The project
 
@@ -18,8 +18,15 @@ I wanted to deepen my low-level systems programming with a language that enforce
 safe memory management. On a motor controller, a bad pointer isn't a crash report,
 it's a shorted phase.
 
-## What I'm watching for
+## Keeping the loop fast
 
-1. Interrupt latency at 25 kHz.
-2. How much the borrow checker fights shared state between the ISR and the control loop.
-3. Whether the safety pays for itself the first time something goes wrong.
+The rotor position comes from a **back-EMF state observer**, so there are no hall
+sensors to read. The phase-current ADCs are triggered on every PWM underflow, and PIO
+DREQs sample all three legs over DMA, so the control loop never waits on an interrupt.
+
+It runs in **under 9 µs** against a **40 µs** budget.
+
+## Still to find out
+
+1. How much the borrow checker fights shared state between the DMA buffers and the loop.
+2. Whether the safety pays for itself the first time something goes wrong.

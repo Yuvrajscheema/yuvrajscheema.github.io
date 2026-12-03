@@ -1,4 +1,4 @@
-import { Activity, Gauge, Medal, Plane, Radar, Trophy, Users, Wrench, type LucideIcon } from 'lucide-react';
+import { Activity, CircuitBoard, Gauge, Ghost, Medal, Plane, Radar, Timer, Trophy, Users, Wrench, type LucideIcon } from 'lucide-react';
 import Image from 'next/image';
 import { D } from '@/components/menu/DoomText';
 import PageMeta from '@/components/menu/PageMeta';
@@ -18,6 +18,9 @@ const icons: Record<RuneIcon, LucideIcon> = {
   gauge: Gauge,
   probe: Activity,
   wrench: Wrench,
+  ghost: Ghost,
+  timer: Timer,
+  board: CircuitBoard,
 };
 
 const SLUGS = runes.map((r) => r.slug);

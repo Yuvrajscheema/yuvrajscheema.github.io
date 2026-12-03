@@ -128,4 +128,23 @@ export const challenges: Challenge[] = [
     reward: 'CFAR, Thunderbikes, uOttawa, Reach',
     completed: '2026',
   },
+  {
+    title: 'Board to fab',
+    icon: 'board',
+    description: 'Take a PCB I designed through review and into fabrication.',
+    tier: 'completed',
+    progress: 1,
+    target: 1,
+    reward: 'Rigid-flex IMU board, 2 cm × 1 cm',
+    completed: '2026',
+  },
+  {
+    title: "Dean's List",
+    icon: 'grad',
+    description: "Make the Dean's List in Engineering Physics.",
+    tier: 'completed',
+    progress: 1,
+    target: 1,
+    reward: 'GPA 4.20 / 4.33',
+  },
 ];

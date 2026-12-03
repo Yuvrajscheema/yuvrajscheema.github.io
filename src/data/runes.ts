@@ -6,7 +6,7 @@
 // catalog below lists every rune.
 // `source` is an Arsenal slug or an experience name from profile.ts.
 
-export type RuneIcon = 'trophy' | 'radar' | 'drone' | 'medal' | 'team' | 'gauge' | 'probe' | 'wrench';
+export type RuneIcon = 'trophy' | 'radar' | 'drone' | 'medal' | 'team' | 'gauge' | 'probe' | 'wrench' | 'ghost' | 'timer' | 'board';
 
 export interface Rune {
   slug: string;
@@ -97,5 +97,32 @@ export const runes: Rune[] = [
     description: 'WifiTuner, a browser-based PID tuner, ended up on almost every robot at robot summer.',
     trial: 'Build a tool other teams choose to use over their own.',
     source: 'esp32-wifituner',
+  },
+  {
+    slug: 'ghost-in-the-flash',
+    name: 'Ghost in the Flash',
+    icon: 'ghost',
+    earned: '2025',
+    description: 'Days before robot summer, the robot crashed at random. Every stack trace ended in a PWM call on pins the ESP32 ties directly to flash.',
+    trial: 'Cut traces and hand-rewire the board on competition day, then win.',
+    source: 'untitled-spacecraft',
+  },
+  {
+    slug: 'under-budget',
+    name: 'Under Budget',
+    icon: 'timer',
+    earned: '2026',
+    description: 'A sensorless FOC loop that runs in under 9 µs against a 40 µs budget, with no interrupts.',
+    trial: 'Sample all three phase currents over DMA, triggered on every PWM underflow.',
+    source: 'drone-from-scratch',
+  },
+  {
+    slug: 'sent-to-fab',
+    name: 'Sent to Fab',
+    icon: 'board',
+    earned: '2026',
+    description: 'A rigid-flex IMU board, 2 cm by 1 cm, through design review and pull requests to fabrication.',
+    trial: 'Fit an FPC connector into an already dense board after the requirements change mid-design.',
+    source: 'Reach Technologies',
   },
 ];

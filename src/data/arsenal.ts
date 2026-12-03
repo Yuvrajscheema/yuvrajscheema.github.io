@@ -49,11 +49,11 @@ export const arsenal: ArsenalEntry[] = [
       'An autonomous fire-rescue robot designed and built from scratch in six weeks for UBC Engineering Physics\' annual "robot summer" competition, where it took first place against 15 teams.',
     status: 'Operational',
     year: '2025',
-    tech: ['ESP32', 'FreeRTOS', 'C++', 'Rust', 'KiCad', 'Onshape', '3D printing'],
+    tech: ['ESP32', 'ESP-IDF 5', 'FreeRTOS', 'C++', 'Rust', 'DMA', 'I2C', 'KiCad', 'Onshape', '3D printing'],
     mods: [
       {
         name: '2 MHz IR sampling',
-        detail: 'Continuous ADC sampling over DMA feeding a real-time convolution to lock onto IR beacons.',
+        detail: 'Analog IR sampled over DMA at 2 MHz, against the ~20 kHz of polling, feeding a real-time convolution to lock onto IR beacons.',
       },
       {
         name: 'Two-zone line follower',
@@ -102,18 +102,22 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Racing drone + custom ESC',
     icon: 'cpu',
     description:
-      'An ongoing quest to build a racing drone entirely from scratch — including a custom three-phase ESC (25 kHz, 20 A) running sensorless field-oriented control, written in Rust on an ARM Cortex-M33.',
+      'An ongoing quest to build a racing drone entirely from scratch, starting with a custom three-phase ESC (25 kHz, 20 A) driving a BLDC motor toward 13,000 rpm. It runs sensorless field-oriented control in Rust on an ARM Cortex-M33.',
     status: 'In development',
     year: '2026',
-    tech: ['Rust', 'KiCad', 'ARM Cortex-M33'],
+    tech: ['Rust', 'ARM Cortex-M33', 'RP2350 PIO', 'DMA', 'KiCad'],
     mods: [
       {
         name: 'Sensorless FOC',
-        detail: 'Field-oriented control without hall sensors, switching at 25 kHz.',
+        detail: 'Field-oriented control without hall sensors, estimating rotor position with a back-EMF state observer.',
+      },
+      {
+        name: 'Interrupt-free loop',
+        detail: 'Phase-current ADCs fire on each PWM underflow and PIO DREQs sample all three legs over DMA, keeping the loop under 9 µs against a 40 µs budget.',
       },
       {
         name: 'Three-phase ESC board',
-        detail: 'A custom 20 A ESC designed in KiCad.',
+        detail: 'A custom three-phase inverter, 25 kHz and 20 A, designed in KiCad.',
       },
     ],
     source: 'https://codeberg.org/Yuvraj/rp_pi_esc_firmware',
@@ -124,10 +128,16 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Simulated autonomous driver',
     icon: 'brain',
     description:
-      'A ROS codebase built for a simulated robot competition, combining YOLO object detection, CNNs, and imitation learning to drive the course autonomously.',
+      'A Python and ROS codebase built for the ENPH 353 simulated robot competition, combining YOLO object detection, CNNs, and imitation learning to drive the course autonomously.',
     status: 'Operational',
     year: '2025',
     tech: ['Python', 'ROS', 'YOLO', 'CNN'],
+    mods: [
+      {
+        name: 'Fourier neural operators',
+        detail: 'A course presentation, with a partner, on neural networks that learn the solution operators of PDEs.',
+      },
+    ],
     source: 'https://github.com/ELM-ERS/ENPH353_Comp',
   },
   {
@@ -136,10 +146,10 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Wireless PID tuning tool',
     icon: 'gauge',
     description:
-      'A Wi-Fi-based tuning tool for any control system — adjust PID gains remotely from a browser and watch the error response live, with no reflashing required. Almost every team in robot summer ended up using it.',
+      'A Wi-Fi tuning tool for any control system: adjust PID gains from a browser and watch target against actual response live, with no reflashing. Written on a ferry instead of tuning by potentiometer, open-sourced to the class, and within a week nearly every team in robot summer was using it.',
     status: 'Operational',
     year: '2025',
-    tech: ['C++', 'HTML', 'JS'],
+    tech: ['C++', 'ESP32', 'HTML', 'JS', 'WebSockets'],
     source: 'https://github.com/Yuvrajscheema/wifiTuning',
   },
   {
@@ -150,7 +160,7 @@ export const arsenal: ArsenalEntry[] = [
     description:
       "Two years as lead programmer of my high school's robotics team, building a competition robot with ML-based object detection.",
     status: 'Operational',
-    year: 'High school',
+    year: '2022–2023',
     tech: ['Java', 'ML'],
     mastery: '4th place, Canadian Pacific Regional',
     external: { label: 'Team site', href: 'https://reybots.ca' },
