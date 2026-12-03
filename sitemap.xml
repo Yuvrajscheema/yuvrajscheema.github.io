@@ -2,20 +2,42 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://yuvrajscheema.github.io/</loc>
-    <lastmod>2026-07-17</lastmod>
-    <changefreq>monthly</changefreq>
+    <lastmod>2026-12-03</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://yuvrajscheema.github.io/untitled_spacecraft/</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>yearly</changefreq>
+    <loc>https://yuvrajscheema.github.io/ardupilot_crazyflie/</loc>
+    <lastmod>2026-12-03</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://yuvrajscheema.github.io/ardupilot_crazyflie/</loc>
-    <lastmod>2026-07-17</lastmod>
-    <changefreq>yearly</changefreq>
+    <loc>https://yuvrajscheema.github.io/arsenal/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yuvrajscheema.github.io/challenges/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yuvrajscheema.github.io/codex/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yuvrajscheema.github.io/runes/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yuvrajscheema.github.io/suit/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://yuvrajscheema.github.io/untitled_spacecraft/</loc>
+    <lastmod>2026-12-03</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>
