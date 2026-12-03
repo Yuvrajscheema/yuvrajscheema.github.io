@@ -81,10 +81,10 @@ export const challenges: Challenge[] = [
   {
     title: 'Graduate Engineering Physics',
     icon: 'grad',
-    description: 'Finish the UBC Engineering Physics degree, Class of 2029.',
+    description: 'Finish the UBC Engineering Physics degree, Class of 2029. Progress is in years.',
     tier: 'mastery',
-    progress: 2,
-    target: 5,
+    progress: 3.5,
+    target: 6,
     reward: 'Mastery: BASc, Engineering Physics',
   },
   {
