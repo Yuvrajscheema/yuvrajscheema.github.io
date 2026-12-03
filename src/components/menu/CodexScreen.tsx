@@ -159,6 +159,23 @@ const CodexScreen: FC<CodexScreenProps> = ({ index, newSlugs, entry }) => {
             </article>
           </>
         )}
+
+        {!shownEntry && (
+          <>
+            <figure className="codex-picture">
+              <div className="codex-picture-screen">
+                <NotebookPen size={96} strokeWidth={1.2} aria-hidden="true" />
+              </div>
+            </figure>
+            <article className="codex-text">
+              <h2 className="codex-title"><D>No entries yet</D></h2>
+              <p className="codex-summary">
+                I&apos;m writing these myself. Build logs, debugging stories, and notes will go up
+                here when they&apos;re done.
+              </p>
+            </article>
+          </>
+        )}
       </div>
 
       <PromptBar prompts={prompts} />
