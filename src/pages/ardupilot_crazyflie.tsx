@@ -13,7 +13,6 @@ const ArdupilotCrazyflie: MenuPage = () => {
       title="ArduPilot Crazyflie"
       description="ArduPilot ported to the Crazyflie 2.1 nano-drone, with an ESP32 bridge carrying MAVLink to the ground station."
       image="/projects/cf2.webp"
-      tech={['C', 'C++', 'Python', 'UART']}
       github="https://github.com/Yuvrajscheema/crazyflie-arducopter-setup"
       resource={{
         label: 'Setup Guide (PDF)',

@@ -17,6 +17,14 @@ $slot: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), c
     overflow-x: auto;
     scrollbar-width: none;
     padding: 2px;
+
+    @include mobile {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px 6px;
+      width: 100%;
+      overflow: visible;
+    }
   }
   .tab-key { font-size: 1.15rem; }
   @include mobile { .tab-key { display: none; } }
@@ -38,6 +46,7 @@ $slot: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), c
   width: 112px;
   height: 56px;
   color: #9aa25a;
+  @include mobile { width: 100%; height: 42px; }
 
   .slot:hover & { color: var(--lime); }
   .slot.is-selected & {

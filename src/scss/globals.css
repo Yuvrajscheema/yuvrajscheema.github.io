@@ -25,6 +25,10 @@
   --bar-height: 68px;
 }
 
+@media (max-width: 900px) {
+  :root { --bar-height: 100px; } /* the tabs sit in two rows */
+}
+
 *,
 *::before,
 *::after {

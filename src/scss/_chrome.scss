@@ -14,6 +14,7 @@
   max-width: 1480px;
   margin: 0 auto;
   padding: 1.5rem clamp(1rem, 3.5vw, 3rem) 6.5rem; // bottom room for the fixed prompts
+  @include mobile { padding-bottom: 9rem; } // prompts can wrap to two rows
   animation: menuOpen 0.18s ease-out both;
 }
 
@@ -147,12 +148,17 @@
     display: none;
   }
   .tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
+    flex: 1;
+    ul {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px 6px;
+    }
   }
   .tab {
-    font-size: 0.86rem;
-    padding: 0.45rem 1rem;
+    font-size: 0.8rem;
+    padding: 0.4rem 0.5rem;
+    text-align: center;
   }
 }
 
@@ -237,6 +243,13 @@
   @include mobile {
     font-size: 0.85rem;
     padding: 0.5rem 1.3rem;
+  }
+}
+
+@include mobile {
+  .prompts {
+    flex-wrap: wrap;
+    overflow-x: visible;
   }
 }
 

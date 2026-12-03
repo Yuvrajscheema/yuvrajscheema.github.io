@@ -21,7 +21,6 @@ const UntitledSpacecraft: MenuPage = () => {
       title="Untitled Spacecraft"
       description="A fully autonomous fire-rescue robot that four of us designed, machined, and programmed in six weeks for UBC Engineering Physics' robot summer. It took first place out of 15 teams."
       image="/projects/robot.webp"
-      tech={['ESP32', 'FreeRTOS', 'C++', 'Rust', 'KiCad', 'Onshape', '3D printing']}
       github="https://github.com/enphx/firmware"
       resource={{ label: 'WIFITuner', href: 'https://github.com/Yuvrajscheema/wifiTuning' }}
       timeframe="2025"

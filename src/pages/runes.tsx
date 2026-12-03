@@ -48,7 +48,16 @@ const Runes: MenuPage = () => {
           aria-pressed={i === selected}
           aria-label={`${r.name}${slot ? `, equipped in slot ${slot}` : ''}`}
           title={r.name}
-          onClick={() => select(i)}
+          onClick={() => {
+            select(i);
+            // On phones the preview sits below the tiles: bring it into view.
+            if (window.matchMedia('(max-width: 900px)').matches) {
+              const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              requestAnimationFrame(() =>
+                document.getElementById('rune-preview')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+              );
+            }
+          }}
         >
           <TileIcon size={40} strokeWidth={1.6} aria-hidden="true" />
           {slot > 0 && <span className="rune-slot" aria-hidden="true">{slot}</span>}
@@ -75,7 +84,7 @@ const Runes: MenuPage = () => {
           <ul className="rune-tiles">{runes.map((r) => tile(r, 'cat-'))}</ul>
         </nav>
 
-        <article className="rune-preview" key={rune.slug} aria-live="polite">
+        <article id="rune-preview" className="rune-preview" key={rune.slug} aria-live="polite">
           <h2 className="rune-title"><D>{rune.name}</D></h2>
           <div className="rune-screen">
             <div className="rune-picture">

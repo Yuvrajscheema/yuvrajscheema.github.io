@@ -6,6 +6,7 @@ import Hex from '@/components/menu/Hex';
 import PageMeta from '@/components/menu/PageMeta';
 import Plate from '@/components/menu/Plate';
 import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
+import { arsenal } from '@/data/arsenal';
 
 interface ProjectLayoutProps {
   /** Project name — used for the page heading and the <title>. */
@@ -19,7 +20,8 @@ interface ProjectLayoutProps {
   /** Hero image path under public/, e.g. '/projects/robot.webp'. */
   image: string;
   /** Technologies used — rendered as tags. */
-  tech: string[];
+  /** Defaults to the Arsenal entry's loadout. */
+  tech?: string[];
   /** GitHub repository URL. */
   github?: string;
   /** Optional extra external resource (demo, paper, guide, ...). */
@@ -61,7 +63,7 @@ const ProjectLayout: FC<ProjectLayoutProps> = ({
       <Plate crumb={`Arsenal / Inspect${timeframe ? ` / ${timeframe}` : ''}`} title={title} />
 
       <div className="frame project-frame">
-        <h2 className="frame-head"><D>Overview</D></h2>
+        <h2 className="frame-head"><D>Briefing</D></h2>
 
         <div className="inset arsenal-stage">
           <Image src={image} alt={title} fill priority sizes="(max-width: 900px) 100vw, 960px" style={{ objectFit: 'cover' }} />
@@ -83,7 +85,7 @@ const ProjectLayout: FC<ProjectLayoutProps> = ({
 
         <h2 className="frame-sub"><D>Loadout</D></h2>
         <ul className="tags">
-          {tech.map((item) => (
+          {(arsenal.find((a) => a.slug === arsenalSlug)?.tech ?? tech ?? []).map((item) => (
             <li key={item} className="tag">{item}</li>
           ))}
         </ul>

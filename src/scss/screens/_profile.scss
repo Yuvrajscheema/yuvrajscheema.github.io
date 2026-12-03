@@ -35,7 +35,8 @@
   @include mobile {
     position: relative;
     order: 2;
-    height: 340px;
+    height: 240px;
+    border: 1px solid var(--olive-dim);
   }
 }
 
@@ -212,15 +213,20 @@ $diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 
 $hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
 
-// Four across, the next row shifted half a cell and tucked up.
+// Columns of two, filled top to bottom; every other column drops half a cell
+// so the hexes tessellate.
 .items-grid {
   display: grid;
-  grid-template-columns: repeat(4, 54px);
-  column-gap: 8px;
-  row-gap: 0;
-  padding-left: 4px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, 48px);
+  grid-auto-columns: 44px;
+  row-gap: 4px;
+  justify-content: end;
+  padding: 0 10px 26px 0;
 
-  li:nth-child(n + 5) { translate: 31px -22px; }
+  li:nth-child(4n + 3),
+  li:nth-child(4n + 4) { translate: 0 26px; }
+  @include mobile { justify-content: start; }
 }
 
 .item {

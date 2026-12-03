@@ -22,6 +22,7 @@
 
   .tab { font-size: 0.85rem; padding: 0.35rem 1.05rem; }
   .tab-key { margin: 0 0.25rem; }
+  @include mobile { flex-wrap: wrap; overflow-x: visible; }
 }
 
 // ── Routing panel ────────────────────────────────────────

@@ -60,6 +60,7 @@ $tile: polygon(26% 0, 100% 0, 74% 100%, 0 100%);
 
 .rune-preview {
   position: relative;
+  scroll-margin-top: calc(var(--bar-height) + 0.75rem);
 }
 
 .rune-title {
