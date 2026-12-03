@@ -1,105 +1,110 @@
-// Runes tab: src/pages/runes.tsx. Three equipped slots, a grid of collected
-// runes, and the selected rune's detail with its trial.
+// Runes tab: src/pages/runes.tsx, after the in-game rune screen. Left: the
+// three equipped runes, then the catalog of every rune, as leaning icon
+// tiles. Right: a preview screen titled top-right, text bar underneath.
 @import '../mixins';
 
-$diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+$tile: polygon(26% 0, 100% 0, 74% 100%, 0 100%);
 
 .runes {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  gap: 3rem;
   align-items: start;
-  @include mobile { grid-template-columns: minmax(0, 1fr); }
+  padding-top: 0.5rem;
+  @include mobile { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
 
-.rune-slots,
-.rune-grid {
+.rune-tiles {
   display: grid;
-  gap: 1rem 0.5rem;
-  justify-items: center;
-}
-.rune-slots {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-bottom: 1.6rem;
-}
-.rune-grid {
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-}
+  gap: 10px 0;
+  margin: 0.7rem 0 1.6rem;
+  padding-right: 7%; // room for the last column's overhang
 
-.rune {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.6rem;
-  width: 100%;
-  padding: 0.3rem 0.2rem;
-  color: var(--white);
-  background: none;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-
-  &:focus-visible {
-    outline: 2px solid var(--lime);
-    outline-offset: 2px;
-  }
+  // the tiles overlap sideways so their slanted edges run parallel
+  li { margin-right: -8%; }
 }
 
-// The diamond socket: outline, black gap, striped core.
-.rune-gem {
-  @include outlined($diamond, var(--olive-edge), var(--stripe-dark), 3px);
+.rune-tile {
+  @include outlined($tile, #3a3e22, repeating-linear-gradient(180deg, #23261a 0 3px, #15170e 3px 6px), 2px);
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  color: var(--white);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  color: #b5bd71;
+  cursor: pointer;
 
-  .rune-equipped & {
-    width: 104px;
-    height: 104px;
-    background: var(--lime);
-  }
-  .rune:hover & { background: var(--lime); }
-  .rune.is-selected & {
-    background: var(--orange-edge);
-    &::before { background: var(--stripe-orange); }
+  &:hover { background: #8f9e4c; }
+  &:focus-visible { background: var(--white); outline: none; }
+
+  &.is-equipped {
+    background: #a4b058;
+    color: #d0da7c;
+    &::before { background: repeating-linear-gradient(180deg, #5b6a10 0 3px, #4d5a0c 3px 6px); }
   }
 
-  &-xl {
-    flex: none;
-    width: 150px;
-    height: 150px;
-    background: var(--lime);
+  &.is-selected {
+    background: #f8c070;
+    color: #ffe2a6;
+    &::before { background: repeating-linear-gradient(180deg, #e0741c 0 3px, #c8601a 3px 6px); }
   }
 }
 
-.rune-name {
-  @include caps(0.85rem, 700);
-  text-align: center;
-  max-width: 13ch;
-  .rune-equipped & {
-    font-size: 0.95rem;
-    color: var(--lime);
-  }
-  .rune.is-selected & { color: var(--orange); }
+.rune-slot {
+  position: absolute;
+  top: 5%;
+  right: 31%;
+  @include caps(1.15rem, 500);
+  color: inherit;
 }
 
-.rune-feature {
-  display: flex;
-  align-items: center;
-  gap: 1.6rem;
-  margin: 0.4rem 0 1.4rem;
-  @include mobile {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+.rune-preview {
+  position: relative;
 }
 
-.rune-desc {
-  font-size: 1.08rem;
-  line-height: 1.7;
+.rune-title {
+  @include caps(clamp(1.3rem, 2vw, 1.7rem));
+  color: var(--lime);
+  text-align: right;
+  padding: 0.35rem 2.5rem 0.5rem 0;
+  border-bottom: 3px solid var(--olive-dim);
+  // the angled cap at the right end of the title rule
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 100%, 0 100%);
 }
 
-.rune-trial {
-  margin-top: 0;
+.rune-screen {
+  @include outlined(
+    polygon(36px 0, 100% 0, 100% calc(100% - 36px), calc(100% - 36px) 100%, 36px 100%, 36px 72%, 0 calc(72% - 30px), 0 30px),
+    var(--olive-dim),
+    var(--black),
+    3px
+  );
+  margin-top: 0.9rem;
+  padding: 14px 14px 0 50px;
 }
+
+.rune-picture {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  color: #b5bd71;
+  background: var(--stripe-dark);
+  border: 2px solid var(--olive-dim);
+}
+
+.rune-text {
+  padding: 0.9rem 1.2rem 1.6rem 0.4rem;
+  font-size: 1rem;
+  line-height: 1.6;
+
+  p + p { margin-top: 0.6rem; }
+}
+
+.rune-trial b,
+.rune-meta {
+  @include caps(0.85rem, 600);
+  color: var(--lime);
+  margin-right: 0.4rem;
+}
+.rune-meta { color: var(--text-dim); }

@@ -2,7 +2,8 @@
 // screen. DRAFTED FROM THE PORTFOLIO — edit freely.
 //
 // As in the game, three runes are equipped: set `equipped: true` on your top
-// three. They sit in the slots at the top; the rest are listed as collected.
+// three. They fill the slots at the top in array order (slot 1, 2, 3); the
+// catalog below lists every rune.
 // `source` is an Arsenal slug or an experience name from profile.ts.
 
 export type RuneIcon = 'trophy' | 'radar' | 'drone' | 'medal' | 'team' | 'gauge' | 'probe' | 'wrench';

@@ -15,6 +15,8 @@ export interface SuitTree {
   slug: string;
   name: string;
   icon: SuitIcon;
+  /** Colour of this group's arc on the crystal wheel. */
+  tone: string;
   summary: string;
   upgrades: SuitUpgrade[];
 }
@@ -24,6 +26,7 @@ export const suit: SuitTree[] = [
     slug: 'firmware',
     name: 'Firmware',
     icon: 'firmware',
+    tone: '#9ccf4a',
     summary: 'Code that runs on the metal: microcontrollers, RTOS tasks and drivers.',
     upgrades: [
       { name: 'C', used: ['ardupilot-crazyflie'] },
@@ -38,6 +41,7 @@ export const suit: SuitTree[] = [
     slug: 'hardware',
     name: 'Hardware',
     icon: 'hardware',
+    tone: '#5fcbe4',
     summary: 'Boards from schematic to bring-up, and the logic inside the FPGA.',
     upgrades: [
       { name: 'KiCad', used: ['drone-from-scratch', 'untitled-spacecraft'] },
@@ -50,6 +54,7 @@ export const suit: SuitTree[] = [
     slug: 'control',
     name: 'Control',
     icon: 'control',
+    tone: '#f2a25e',
     summary: 'Loops that keep motors, robots and drones where they should be.',
     upgrades: [
       { name: 'PID', used: ['untitled-spacecraft', 'esp32-wifituner'] },
@@ -62,6 +67,7 @@ export const suit: SuitTree[] = [
     slug: 'systems',
     name: 'Systems',
     icon: 'systems',
+    tone: '#e2dc6c',
     summary: 'Buses, protocols and builds that tie the pieces together.',
     upgrades: [
       { name: 'CAN bus', used: ['UBC Thunderbikes'] },
@@ -76,6 +82,7 @@ export const suit: SuitTree[] = [
     slug: 'software',
     name: 'Software',
     icon: 'software',
+    tone: '#a99be6',
     summary: 'Tools, viewers and models that run on the desktop side.',
     upgrades: [
       { name: 'Python', used: ['machine-learning-robot', 'ardupilot-crazyflie'] },

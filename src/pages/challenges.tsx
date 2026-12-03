@@ -52,7 +52,7 @@ const Challenges: MenuPage<{ codexCount: number }> = ({ codexCount }) => {
         path="/challenges/"
       />
 
-      <Plate crumb="Portfolio / Challenges" title="Challenges">
+      <Plate title="Challenges">
         <div className="subtabs" role="tablist" aria-label="Filter challenges">
           <kbd className="tab-key" aria-hidden="true">A</kbd>
           {FILTERS.map((f, i) => (
@@ -78,42 +78,49 @@ const Challenges: MenuPage<{ codexCount: number }> = ({ codexCount }) => {
             const pct = Math.round((c.progress / c.target) * 100);
             return (
               <li key={c.title} className={`card${c.done ? ' is-done' : ''}`}>
-                <div className="card-badge">
-                  <Hex tone={c.done ? 'orange' : 'lime'}>
-                    {c.done ? <Check size={24} strokeWidth={3} /> : c.progress === 0 ? <Lock size={20} /> : <Crosshair size={22} />}
-                  </Hex>
-                </div>
-
                 {c.done ? (
-                  <p className="card-kind"><D>{c.tier === 'mastery' ? 'Mastery challenge' : 'Challenge'}</D></p>
-                ) : (
-                  <div className="inset card-art" aria-hidden="true">
-                    <Art size={64} strokeWidth={1.5} />
-                  </div>
-                )}
-
-                <h2 className="card-title"><D>{c.title}</D></h2>
-                <p className="card-desc">{c.description}</p>
-                <p className="card-reward">{c.reward}</p>
-
-                {c.done ? (
-                  <div className="card-banner"><D>Completed</D></div>
-                ) : (
-                  <div className="card-progress">
-                    <p className="progress-count">
-                      <b>{c.progress}</b>/{c.target}
-                    </p>
-                    <div
-                      className="progress-bar"
-                      role="progressbar"
-                      aria-valuenow={c.progress}
-                      aria-valuemin={0}
-                      aria-valuemax={c.target}
-                      aria-label={`${c.title} progress`}
-                    >
-                      <span style={{ width: `${pct}%` }} />
+                  <>
+                    <div className="card-done-hex">
+                      <Hex tone="orange">
+                        <Art size={26} strokeWidth={1.75} />
+                      </Hex>
                     </div>
-                  </div>
+                    <p className="card-kind"><D>{c.tier === 'mastery' ? 'Mastery challenge' : 'Challenge'}</D></p>
+                    <h2 className="card-title"><D>{c.title}</D></h2>
+                    <p className="card-desc">{c.description}</p>
+                    <p className="card-reward">{c.reward}</p>
+                    <span className="card-token" aria-hidden="true">
+                      <Check size={26} strokeWidth={3} />
+                    </span>
+                    <div className="card-banner"><D>Completed</D></div>
+                  </>
+                ) : (
+                  <>
+                    <div className="card-badge">
+                      <Hex>{c.progress === 0 ? <Lock size={20} /> : <Crosshair size={22} />}</Hex>
+                    </div>
+                    <div className="card-art" aria-hidden="true">
+                      <Art size={64} strokeWidth={1.75} />
+                    </div>
+                    <h2 className="card-title"><D>{c.title}</D></h2>
+                    <p className="card-desc">{c.description}</p>
+                    <p className="card-reward">{c.reward}</p>
+                    <div className="card-progress">
+                      <p className="progress-count">
+                        <b>{c.progress}</b>/{c.target}
+                      </p>
+                      <div
+                        className="progress-bar"
+                        role="progressbar"
+                        aria-valuenow={c.progress}
+                        aria-valuemin={0}
+                        aria-valuemax={c.target}
+                        aria-label={`${c.title} progress`}
+                      >
+                        <span style={{ width: `${pct}%` }} />
+                      </div>
+                    </div>
+                  </>
                 )}
               </li>
             );

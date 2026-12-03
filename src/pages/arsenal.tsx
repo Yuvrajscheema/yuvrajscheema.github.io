@@ -1,13 +1,11 @@
 import { Award } from 'lucide-react';
 import Image from 'next/image';
 import { D } from '@/components/menu/DoomText';
-import Hex from '@/components/menu/Hex';
 import { arsenalIcons } from '@/components/menu/icons';
 import PageMeta from '@/components/menu/PageMeta';
-import Plate from '@/components/menu/Plate';
 import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
 import { useHashSelect } from '@/components/menu/useHashSelect';
-import { useListKeys } from '@/components/menu/useListKeys';
+import { useListKeys, useSubtabKeys } from '@/components/menu/useListKeys';
 import { arsenal, type ArsenalEntry } from '@/data/arsenal';
 import type { MenuPage } from './_app';
 
@@ -27,6 +25,7 @@ const Arsenal: MenuPage = () => {
   const Icon = arsenalIcons[item.icon];
 
   useListKeys(arsenal.length, selected, select, { numberKeys: true });
+  useSubtabKeys(arsenal.length, selected, select);
 
   return (
     <>
@@ -36,105 +35,119 @@ const Arsenal: MenuPage = () => {
         path="/arsenal/"
         image="/projects/robot.webp"
       />
+      <h1 className="visually-hidden">Arsenal</h1>
 
-      <Plate crumb="Portfolio / Arsenal" title="Arsenal" />
+      {/* Weapon-select strip: one tile per project, pips = mods. */}
+      <nav className="loadout" aria-label="Projects">
+        <kbd className="tab-key" aria-hidden="true">A</kbd>
+        <ul role="tablist">
+          {arsenal.map((a, i) => {
+            const TileIcon = arsenalIcons[a.icon];
+            return (
+              <li key={a.slug}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={i === selected}
+                  aria-controls="arsenal-detail"
+                  aria-label={`${i + 1}. ${a.name}`}
+                  title={a.name}
+                  className={`slot${i === selected ? ' is-selected' : ''}`}
+                  onClick={() => select(i)}
+                >
+                  <span className="slot-tile">
+                    <TileIcon size={34} strokeWidth={1.5} aria-hidden="true" />
+                  </span>
+                  <span className="slot-pips" aria-hidden="true">
+                    {Array.from({ length: Math.max(a.mods?.length ?? 0, 1) }, (_, k) => (
+                      <span key={k} className={a.mods?.length ? 'is-on' : undefined} />
+                    ))}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <kbd className="tab-key" aria-hidden="true">D</kbd>
+      </nav>
 
-      <div className="arsenal">
-        <nav className="arsenal-list" aria-label="Projects">
-          <ul role="tablist" aria-orientation="vertical">
-            {arsenal.map((a, i) => {
-              const ItemIcon = arsenalIcons[a.icon];
-              return (
-                <li key={a.slug}>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={i === selected}
-                    aria-controls="arsenal-detail"
-                    className={`row${i === selected ? ' is-selected' : ''}`}
-                    onClick={() => select(i)}
-                  >
-                    <span className="row-key" aria-hidden="true">{i + 1}</span>
-                    <ItemIcon size={22} aria-hidden="true" />
-                    <span className="row-text">
-                      <span className="row-name"><D>{a.name}</D></span>
-                      <span className="row-sub">{a.type}</span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+      <div className="arsenal" id="arsenal-detail" role="tabpanel" key={item.slug}>
+        <div className="arsenal-main">
+          <h2 className="plate plate-sm"><D>{item.name}</D></h2>
 
-        <article id="arsenal-detail" role="tabpanel" className="frame arsenal-detail" key={item.slug}>
-          <h2 className="frame-head">
-            <D>{item.name}</D>
-          </h2>
-
-          <p className="arsenal-info">
-            <span>{item.type}</span>
-            <span>{item.year}</span>
-            <span className={item.status === 'Operational' ? 'status-ok' : 'status-wip'}>{item.status}</span>
-          </p>
-
-          <div className="inset arsenal-stage">
-            {item.image ? (
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                sizes="(max-width: 900px) 100vw, 60vw"
-                style={{ objectFit: 'cover' }}
-                priority={selected === 0}
-              />
-            ) : (
-              <div className="arsenal-schematic" aria-hidden="true">
-                <Icon size={110} strokeWidth={1.25} />
-              </div>
-            )}
+          <div className="arsenal-facts">
+            <div>
+              <h3>Class</h3>
+              <p className="arsenal-class">
+                <Icon size={20} aria-hidden="true" /> {item.type}
+              </p>
+              <p className={item.status === 'Operational' ? 'status-ok' : 'status-wip'}>{item.status}</p>
+            </div>
+            <div>
+              <h3>Briefing</h3>
+              <p>{item.description}</p>
+            </div>
           </div>
-
-          <p className="arsenal-desc">{item.description}</p>
 
           {item.mods && (
             <>
-              <h3 className="frame-sub"><D>Mods</D></h3>
-              <ul className="mods">
+              <h3 className="strip-head mods-head">
+                <D>Mods</D>
+                <span className="chevrons-sm" aria-hidden="true"><span /><span /><span /></span>
+              </h3>
+              <ul className="mod-cards">
                 {item.mods.map((m, i) => (
-                  <li className="mod" key={m.name}>
-                    <Hex size="sm">
-                      <span className="mod-num">{i + 1}</span>
-                    </Hex>
-                    <div className="mod-panel">
-                      <h4 className="mod-name"><D>{m.name}</D></h4>
-                      <p className="mod-detail">{m.detail}</p>
+                  <li key={m.name} className="mod-card" tabIndex={0}>
+                    <span className="mod-card-hex" aria-hidden="true">{i + 1}</span>
+                    <div className="mod-card-body">
+                      <h4 className="mod-card-name"><D>{m.name}</D></h4>
+                      <p className="mod-card-detail">{m.detail}</p>
                     </div>
                   </li>
                 ))}
               </ul>
             </>
           )}
+        </div>
 
-          {item.mastery && (
-            <div className="mod mod-mastery">
-              <Hex size="sm" tone="orange">
-                <Award size={20} />
-              </Hex>
-              <div className="mod-panel">
-                <h4 className="mod-name"><D>Mastery</D></h4>
-                <p className="mod-detail">{item.mastery}</p>
-              </div>
+        <div className="arsenal-side">
+          <figure className="preview">
+            <figcaption className="preview-tab"><D>Preview</D></figcaption>
+            <div className="preview-screen">
+              {item.image ? (
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 900px) 100vw, 50vw"
+                  style={{ objectFit: 'cover' }}
+                  priority={selected === 0}
+                />
+              ) : (
+                <Icon size={110} strokeWidth={1.2} aria-hidden="true" />
+              )}
             </div>
-          )}
+          </figure>
 
-          <h3 className="frame-sub"><D>Loadout</D></h3>
-          <ul className="tags">
-            {item.tech.map((t) => (
-              <li key={t} className="tag">{t}</li>
-            ))}
-          </ul>
-        </article>
+          <dl className="side-notes">
+            <div>
+              <dt className="side-head"><D>Loadout</D></dt>
+              <dd>{item.tech.join(', ')}</dd>
+            </div>
+            <div>
+              <dt className="side-head"><D>Year</D></dt>
+              <dd>{item.year}</dd>
+            </div>
+            {item.mastery && (
+              <div>
+                <dt className="side-head side-head-mastery">
+                  <Award size={16} aria-hidden="true" /> <D>Mastery</D>
+                </dt>
+                <dd>{item.mastery}</dd>
+              </div>
+            )}
+          </dl>
+        </div>
       </div>
 
       <PromptBar prompts={promptsFor(item)} />

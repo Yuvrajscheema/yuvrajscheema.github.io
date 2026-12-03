@@ -1,44 +1,220 @@
 // Arsenal tab: src/pages/arsenal.tsx (stage/desc/mods reused by write-ups)
 @import '../mixins';
 
-.arsenal {
-  display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-  @include mobile { grid-template-columns: minmax(0, 1fr); }
-}
+// ── Weapon-select strip ──────────────────────────────────
+$slot: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
 
-.arsenal-list {
-  position: sticky;
-  top: calc(var(--bar-height) + 1rem);
+.loadout {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 1.4rem;
 
   ul {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
+    gap: 10px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px;
   }
-
-  @include mobile {
-    position: relative;
-    top: 0;
-    ul {
-      flex-direction: row;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-    li { flex: 0 0 auto; }
-    .row-sub { display: none; }
-  }
+  .tab-key { font-size: 1.15rem; }
+  @include mobile { .tab-key { display: none; } }
 }
 
-.arsenal-info {
+.slot {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.75rem;
-  margin-bottom: 1rem;
-  @include caps(1rem, 600);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  &:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 }
+
+.slot-tile {
+  @include outlined($slot, #3a3e22, var(--stripe-dark), 2px);
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 56px;
+  color: #9aa25a;
+
+  .slot:hover & { color: var(--lime); }
+  .slot.is-selected & {
+    background: #f0a040;
+    color: #ffd27a;
+    &::before { background: repeating-linear-gradient(180deg, #3a2a10 0 3px, #2a1d08 3px 6px); }
+  }
+}
+
+.slot-pips {
+  display: flex;
+  gap: 4px;
+  span {
+    width: 11px;
+    height: 10px;
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    background: #2e321c;
+  }
+  .is-on { background: #c8d47a; }
+}
+
+// ── Detail ───────────────────────────────────────────────
+.arsenal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 2.5rem;
+  align-items: start;
+  @include mobile { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}
+
+// The project name on a smaller title plate.
+.plate-sm {
+  display: block;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  padding: 0.4rem 3.5rem 0.35rem 2rem;
+  margin-bottom: 1.1rem;
+}
+
+.arsenal-facts {
+  display: grid;
+  grid-template-columns: minmax(9rem, auto) 1fr;
+  gap: 1.75rem;
+  margin: 0 0 1.6rem 1.4rem;
+  @media (max-width: 600px) { grid-template-columns: 1fr; gap: 1rem; margin-left: 0; }
+
+  h3 {
+    @include caps(1rem, 600);
+    margin-bottom: 0.35rem;
+  }
+  p { font-size: 0.98rem; line-height: 1.55; }
+  .status-ok,
+  .status-wip { @include caps(0.9rem, 600); margin-top: 0.4rem; }
+}
+
+.arsenal-class {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--lime);
+}
+
+// MODS band with chevrons at its right end.
+.mods-head { justify-content: space-between; margin-bottom: 0.9rem; }
+
+.chevrons-sm {
+  display: flex;
+  span {
+    width: 18px;
+    height: 22px;
+    margin-left: -3px;
+    background: var(--olive-edge);
+    clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+  }
+}
+
+// Mod card: pointed hexagon socket on the left, panel to the right.
+$mod-card: polygon(46px 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 46px 100%, 0 50%);
+
+.mod-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.mod-card {
+  @include outlined($mod-card, #3f4424, repeating-linear-gradient(180deg, #1d2010 0 3px, #14160b 3px 6px), 2px);
+  display: flex;
+  align-items: stretch;
+  min-height: 96px;
+  outline: none;
+
+  &:hover,
+  &:focus-visible {
+    background: #f0a040;
+    .mod-card-name { color: var(--lime); }
+    .mod-card-hex { color: var(--lime); background: #2a2e16; }
+  }
+}
+
+.mod-card-hex {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  @include caps(1.6rem);
+  color: #9aa25a;
+  background: #1a1d0e;
+  clip-path: polygon(46px 0, 100% 0, 100% 100%, 46px 100%, 0 50%);
+  border-right: 2px solid #3f4424;
+  @include mobile { width: 64px; font-size: 1.3rem; }
+}
+
+.mod-card-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0 2.2rem 0.8rem 0;
+  @include mobile { padding-right: 1.4rem; }
+}
+
+.mod-card-name {
+  @include caps(1.05rem);
+  padding: 0.45rem 1rem;
+  margin-bottom: 0.45rem;
+  color: #c8d47a;
+  background: var(--stripe-olive);
+}
+
+.mod-card-detail {
+  padding: 0 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+// ── Right side: preview and notes ────────────────────────
+.preview { margin: 0; }
+
+.preview-tab {
+  @include caps(1rem);
+  display: inline-block;
+  padding: 0.25rem 2.4rem 0.2rem 1.2rem;
+  color: var(--lime);
+  background: var(--olive-a);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 100%, 0 100%);
+}
+
+.preview-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  color: #9aa25a;
+  background: var(--stripe-dark);
+  border: 3px solid var(--olive-a);
+  overflow: hidden;
+}
+
+.side-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1.1rem 1.5rem;
+  margin-top: 1.3rem;
+
+  dd { margin: 0.35rem 0 0; font-size: 0.98rem; line-height: 1.5; }
+}
+
+.side-head {
+  @include caps(0.95rem);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 1.6rem 0.15rem 0.7rem;
+  color: var(--lime);
+  background: var(--olive-a);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  width: fit-content;
+}
+.side-head-mastery { color: var(--white); background: var(--orange); }
 
 .arsenal-stage {
   aspect-ratio: 16 / 8;

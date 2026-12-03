@@ -73,6 +73,17 @@ $frame-shape: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%,
   border-bottom: 2px solid var(--olive-dim);
 }
 
+// Section label on a leaning striped band (rune EQUIPPED / CATALOG, MODS).
+.strip-head {
+  @include outlined(polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%), var(--olive-dim), var(--stripe-olive));
+  @include caps(1rem);
+  display: flex;
+  align-items: center;
+  min-height: 2.1rem;
+  padding: 0.3rem 2rem 0.25rem 1.6rem;
+  color: var(--lime);
+}
+
 // ── Row: selectable list button (like the Customize menu) ─
 // A notched tab on the left, slanted right end. Orange when selected.
 $row-shape: polygon(0 0, 18px 0, 22px 5px, calc(100% - 14px) 5px, 100% 50%, calc(100% - 14px) calc(100% - 3px), 22px calc(100% - 3px), 18px 100%, 0 100%);
@@ -237,14 +248,11 @@ a.tag-link {
   gap: 0.1rem;
   color: var(--white);
 
+  // big lime count over a smaller white target, e.g. 28/36
   b {
-    display: inline-block;
-    min-width: 1.05em;
-    padding: 0 0.15em;
-    color: var(--black);
-    background: var(--lime);
-    text-align: center;
-    line-height: 1.05;
+    font-size: 1.35em;
+    color: var(--lime);
+    line-height: 1;
   }
 }
 

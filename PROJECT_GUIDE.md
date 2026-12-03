@@ -10,10 +10,10 @@ A portfolio site for Yuvraj Cheema, built with **Next.js 14 (Pages Router)** and
 
 - A personal website made of six "menu tabs" plus project write-up pages:
   - **Profile** (`/`): bio and work history ("Service Record").
-  - **Arsenal** (`/arsenal/`): every project, listed like a weapon select screen.
-  - **Suit** (`/suit/`): skills, grouped like suit upgrade trees, each linked to where it was used.
-  - **Runes** (`/runes/`): achievements; three are "equipped" in the slots at the top.
-  - **Codex** (`/codex/`): the blog. One Markdown file per entry.
+  - **Arsenal** (`/arsenal/`): every project, as the weapon screen: a strip of slots (A/D), then name, briefing, mods, and a preview.
+  - **Suit** (`/suit/`): skills, as the sentinel-crystal screen: a routing panel, gold upgrade cards, and the crystal wheel (`CrystalWheel.tsx`).
+  - **Runes** (`/runes/`): achievements as leaning icon tiles; three are "equipped" at the top, the catalog lists all.
+  - **Codex** (`/codex/`): the blog, as the in-game codex: icon filter tabs (A/D), the list by month, a tall picture (the entry's `image`), then the text. One Markdown file per entry.
   - **Challenges** (`/challenges/`): goals with progress bars.
 - There is **no database, no CMS, no server**. Content lives in `src/data/*.ts` (arrays) and `content/codex/*.md` (blog posts). Changing content means editing a file and re-deploying.
 - `npm run build` turns everything into plain HTML/CSS/JS in `out/`. GitHub Pages serves those files. That is the entire production system.
@@ -145,7 +145,9 @@ All colours are CSS variables in `src/scss/globals.css`:
 
 **Font:** Chakra Petch only (set in `_app.tsx` as `--font`): bold caps for menu text, medium sentence case for reading.
 
-**Shapes** (all in `_mixins.scss` / `_ui.scss`): the `outlined($shape, $border, $fill)` mixin draws a clip-path shape with a real outline; `lean()` is the parallelogram used by tabs, prompts, tags and buttons. Building blocks: `.tab`, `.plate` (arrow-shaped title), `.frame` + `.frame-head` (chamfered panel with striped title strip), `.row` (selectable list button), `.hex` (`Hex.tsx`), `.mod` (hex + panel row), `.card` (challenge card), `.inset` (black picture box with lime rounded outline), `.prompt` (`[KEY] ACTION`).
+**Reference screenshots** of the real Runes, Suit (sentinel crystals), Arsenal, Codex and Challenges screens were supplied by the owner and each tab copies its layout; keep to them when changing a screen. Screen titles (`Plate`) appear only where the game has them: Codex and Challenges (and Profile, which has no game equivalent).
+
+**Shapes** (all in `_mixins.scss` / `_ui.scss`): the `outlined($shape, $border, $fill)` mixin draws a clip-path shape with a real outline; `lean()` is the parallelogram used by tabs, prompts, tags and buttons. Building blocks: `.tab`, `.plate` (arrow-shaped title), `.frame` + `.frame-head` (chamfered panel with striped title strip), `.row` (selectable list button), `.hex` (`Hex.tsx`), `.mod` (hex + panel row), `.card` (challenge card), `.inset` (black picture box with lime rounded outline), `.prompt` (`[KEY] ACTION`), `.strip-head` (small lime label on a leaning band: EQUIPPED, CATALOG, MODS). Screen-specific pieces live in `screens/_<tab>.scss`.
 
 **The diamond O:** the game's font draws capital O as a square with a diamond inside. `DoomText.tsx` (`<D>`) wraps each O in `.o-glyph`, which CSS redraws; the letter stays a real "O" for search and screen readers. Use `<D>` for headings, tabs, row names and card titles only — not for small meta text, where it reads as a missing glyph.
 
@@ -182,7 +184,7 @@ Edit `challenges` in `src/data/challenges.ts`. `tier` is `active`, `mastery` or 
 
 ### 7.4a Add a skill or an achievement
 
-**Skill:** add `{ name, used: [...] }` to a group's `upgrades` in `src/data/suit.ts`. Each `used` entry is an Arsenal `slug` or an experience `name` from `profile.ts`; the build fails on an unknown one, so typos can't ship a broken link.
+**Skill:** add `{ name, used: [...] }` to a group's `upgrades` in `src/data/suit.ts` (each group's `tone` is its colour on the crystal wheel and routing panel). Each `used` entry is an Arsenal `slug` or an experience `name` from `profile.ts`; the build fails on an unknown one, so typos can't ship a broken link.
 
 **Achievement:** add to `runes` in `src/data/runes.ts` (`source` works like `used`). Set `equipped: true` on exactly three: those fill the slots at the top, in array order. `icon` is one of the `RuneIcon` names, mapped to lucide icons at the top of `src/pages/runes.tsx`.
 

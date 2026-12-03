@@ -1,114 +1,175 @@
-// Codex tab: src/components/menu/CodexScreen.tsx
+// Codex tab: src/components/menu/CodexScreen.tsx, after the in-game codex.
+// Icon filter tabs under the plate; three columns: the list, a tall framed
+// picture, then the entry's title strip and text.
 @import '../mixins';
 
-.codex {
-  display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
+.codex-filters {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0.8rem 0 0 0.6rem;
+  .tab-key { font-size: 1.15rem; margin: 0 0.4rem; }
+}
 
-  @include mobile {
-    grid-template-columns: minmax(0, 1fr);
-    &.has-entry .codex-entry { order: -1; } // read first, list after
+.codex-filter {
+  @include outlined(lean(12px), var(--olive-edge), var(--stripe-dark));
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 36px;
+  color: var(--white);
+  cursor: pointer;
+
+  &:hover { color: var(--lime); }
+  &.is-active {
+    background: var(--orange-edge);
+    &::before { background: var(--stripe-orange); }
+    color: var(--white);
   }
 }
 
+.codex {
+  display: grid;
+  grid-template-columns: minmax(260px, 360px) minmax(200px, 300px) minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+
+  @media (max-width: 1150px) {
+    grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+    .codex-picture { display: none; }
+  }
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+    &.has-entry .codex-text { order: -1; } // read first, list after
+  }
+}
+
+// ── List ─────────────────────────────────────────────────
 .codex-list {
   position: sticky;
   top: calc(var(--bar-height) + 1rem);
   max-height: calc(100vh - var(--bar-height) - 7rem);
   overflow-y: auto;
+  scrollbar-color: var(--olive-edge) transparent;
+  padding-right: 0.5rem;
   @include mobile { position: relative; top: 0; max-height: none; }
 
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+  ul { display: flex; flex-direction: column; gap: 5px; }
+}
+
+.codex-list-title {
+  @include caps(1.4rem);
+  color: var(--lime);
+  margin-bottom: 0.6rem;
+}
+
+.codex-group { margin-bottom: 0.9rem; }
+
+.codex-group-head {
+  @include caps(0.95rem);
+  color: #c8d47a;
+  margin: 0 0 0.4rem 0.8rem;
+}
+
+$codex-row: polygon(10px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+
+.codex-row {
+  @include outlined($codex-row, var(--olive-dim), var(--stripe-dark), 2px);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 38px;
+  padding: 0.35rem 1.4rem 0.3rem 1rem;
+  color: var(--white);
+
+  &:hover { background: var(--olive-edge); color: var(--lime); }
+
+  &.is-selected {
+    background: var(--orange-edge);
+    &::before { background: var(--stripe-orange); }
+    color: var(--white);
+  }
+
+  &.is-locked {
+    margin-top: 5px;
+    color: var(--text-dim);
+    svg { margin-left: auto; }
   }
 }
 
-.codex-group + .codex-group { margin-top: 1.25rem; }
-
-.codex-group-head {
-  @include caps(1.05rem);
-  color: var(--lime);
-  margin: 0 0 0.5rem 0.4rem;
+.codex-row-title {
+  @include caps(0.9rem);
+  flex: 1;
+  min-width: 0;
 }
 
-// "!" marker for new entries, as on the game's menus.
+// "!" marker for new entries.
 .codex-new {
-  @include caps(0.9rem);
+  @include caps(0.85rem);
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 20px;
+  width: 20px;
+  height: 18px;
   padding-top: 4px;
   color: var(--black);
   background: var(--lime);
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+// ── Picture: tall, in a notched lime frame ───────────────
+.codex-picture {
+  margin: 0;
+  @include outlined(
+    polygon(28px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 28px), calc(100% - 28px) 100%, 8px 100%, 0 calc(100% - 8px), 0 28px),
+    #a4b058,
+    var(--black),
+    3px
+  );
+  padding: 8px;
+  // after the mixin, which sets position: relative
+  position: sticky;
+  top: calc(var(--bar-height) + 1rem);
+  @include mobile { position: relative; top: 0; }
+}
+
+.codex-picture-screen {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 5;
+  color: #b5bd71;
+  background: var(--stripe-dark);
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+  @include mobile { aspect-ratio: 16 / 9; }
+}
+
+// ── Text ─────────────────────────────────────────────────
+.codex-text {
+  min-width: 0;
+  padding-right: 0.9rem;
+  border-right: 3px solid var(--olive-dim); // the scroll rail on the right
+}
+
+.codex-title {
+  @include outlined(polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 calc(100% - 4px), 22px calc(100% - 4px)), var(--olive-dim), var(--stripe-olive));
+  @include caps(clamp(1.2rem, 2vw, 1.6rem));
+  padding: 0.5rem 1rem 0.5rem 2.4rem;
+  margin-bottom: 0.9rem;
+  color: var(--lime);
+}
+
 .codex-info {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.75rem;
-  @include caps(0.95rem, 600);
+  gap: 0.25rem 1.5rem;
+  @include caps(0.9rem, 600);
   color: var(--text-dim);
 }
 
 .codex-summary {
-  max-width: 72ch;
-  margin: 0.8rem 0 1.5rem;
-  font-size: 1.12rem;
+  max-width: 70ch;
+  margin: 0.8rem 0 1.4rem;
+  font-size: 1.1rem;
   line-height: 1.65;
-}
-
-.codex-image {
-  aspect-ratio: 16 / 7;
-  margin-bottom: 1.75rem;
-}
-
-// Folder-tab cards, like the summary screen's boxes.
-.codex-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1rem;
-}
-
-.codex-card {
-  @include outlined(
-    polygon(0 0, calc(100% - 60px) 0, calc(100% - 40px) 34px, 100% 34px, 100% 100%, 22px 100%, 0 calc(100% - 22px)),
-    var(--olive-edge),
-    var(--black)
-  );
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  color: var(--white);
-
-  &:hover {
-    background: var(--orange-edge);
-    .codex-card-head { background: var(--stripe-orange); color: var(--white); }
-  }
-}
-
-.codex-card-head {
-  @include caps(0.9rem);
-  margin: 2px 2px 0;
-  padding: 0.5rem 4.5rem 0.45rem 0.9rem;
-  color: var(--lime);
-  background: var(--stripe-olive);
-  clip-path: polygon(0 0, calc(100% - 58px) 0, calc(100% - 38px) 100%, 0 100%);
-}
-
-.codex-card-title {
-  @include caps(1.25rem);
-  padding: 0.9rem 1rem 0.3rem;
-}
-
-.codex-card-summary {
-  padding: 0 1rem 1.25rem;
-  font-size: 0.95rem;
-  color: var(--text-dim);
 }

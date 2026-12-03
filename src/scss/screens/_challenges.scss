@@ -22,7 +22,7 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 2.25rem 1.5rem;
+  gap: 3.5rem 1.5rem;
   padding-top: 2.25rem; // room for the badges that sit on the top edge
 }
 
@@ -38,11 +38,14 @@
   // the game draws this outline with a soft halo; kept faint
   box-shadow: 0 0 10px rgba(216, 252, 24, 0.28);
 
+  // Finished: gold-brown card, hex inside, banner wider than the card.
   &.is-done {
-    border-color: var(--orange-edge);
-    background: var(--stripe-brown);
-    box-shadow: 0 0 10px rgba(248, 128, 32, 0.35);
-    .card-title, .card-kind { color: var(--orange-edge); }
+    padding: 1.2rem 1rem 0;
+    border: 2px solid #5e4814;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #4a3812 0%, #2a1f0a 45%, #17120a 100%);
+    box-shadow: none;
+    .card-title { color: var(--white); }
   }
 }
 
@@ -55,18 +58,27 @@
   background: var(--black);
 }
 
+.card-done-hex {
+  display: flex;
+  justify-content: center;
+}
+
+// The challenge picture: pale panel, dark icon, as the game's art cards.
 .card-art {
   display: grid;
   place-items: center;
   height: 112px;
-  color: var(--white);
-  border-width: 3px;
+  color: #101208;
+  background: repeating-linear-gradient(180deg, #b9bca4 0 3px, #a9ac93 3px 6px);
+  border: 3px solid var(--lime);
+  border-radius: 10px;
 }
 
 .card-kind {
-  @include caps(1rem);
-  padding: 0.6rem 0 0.4rem;
-  border-bottom: 2px solid rgba(248, 216, 104, 0.4);
+  @include caps(1.05rem);
+  color: #f2b23a;
+  padding: 0.6rem 0 0.6rem;
+  border-bottom: 2px solid rgba(242, 178, 58, 0.35);
 }
 
 .card-title {
@@ -84,6 +96,7 @@
   margin-top: 0.5rem;
   font-size: 0.85rem;
   color: var(--text-dim);
+  .is-done & { color: #d9c79a; }
 }
 
 .card-progress {
@@ -91,16 +104,32 @@
   padding-top: 1rem;
 }
 
-// "COMPLETED" banner across the bottom of finished cards.
+// Reward token above the banner.
+.card-token {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin: auto auto -0.5rem;
+  padding-top: 0;
+  color: #1c2a06;
+  background: #a6d83a;
+  border: 3px solid #6d9a1c;
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+  translate: 0 1rem;
+}
+
+// "COMPLETED" banner, wider than the card, as in the game.
 .card-banner {
-  @include caps(1.25rem);
-  margin: auto -1rem -1rem;
-  padding: 0.5rem 0 0.4rem;
-  color: var(--orange-edge);
-  background: var(--stripe-orange);
-  color: var(--white);
-  border-top: 2px solid var(--orange-edge);
-  border-radius: 0 0 12px 12px;
+  @include caps(1.4rem);
+  margin: 0 calc(-1rem - 14px) -2px; // past the card padding and border
+  padding: 0.75rem 0 0.6rem;
+  color: #f2b23a;
+  background: linear-gradient(180deg, #8a5f12, #5a3c08);
+  border: 2px solid #c08a22;
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 40%, 100% 100%, 0 100%, 0 40%);
 }
 
 // Big olive chevrons pointing at the total, as between cards and reward.
