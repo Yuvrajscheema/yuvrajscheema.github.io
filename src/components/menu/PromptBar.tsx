@@ -26,9 +26,12 @@ const PromptBar: FC<{ prompts: Prompt[] }> = ({ prompts }) => {
       if (ignoreKey(e)) return;
       const p = prompts.find((x) => eventKey(x.key) === e.key.toLowerCase());
       if (!p) return;
-      // Enter on a focused link or button keeps its normal behaviour.
+      // Enter on a focused link or ordinary button keeps its normal behaviour.
+      // Menu rows (role="tab" buttons, e.g. an Arsenal entry you just clicked)
+      // are different: there Enter means "confirm the selection", like in game.
       const el = e.target as HTMLElement | null;
-      if (e.key === 'Enter' && el && (el.tagName === 'A' || el.tagName === 'BUTTON')) return;
+      const isMenuRow = el?.tagName === 'BUTTON' && el.getAttribute('role') === 'tab';
+      if (e.key === 'Enter' && el && !isMenuRow && (el.tagName === 'A' || el.tagName === 'BUTTON')) return;
       e.preventDefault();
       if (p.href.startsWith('/')) router.push(p.href);
       else if (p.href.startsWith('mailto:')) window.location.href = p.href;
