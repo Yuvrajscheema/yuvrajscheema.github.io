@@ -1,0 +1,105 @@
+// Runes tab: src/pages/runes.tsx. Three equipped slots, a grid of collected
+// runes, and the selected rune's detail with its trial.
+@import '../mixins';
+
+$diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+
+.runes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  @include mobile { grid-template-columns: minmax(0, 1fr); }
+}
+
+.rune-slots,
+.rune-grid {
+  display: grid;
+  gap: 1rem 0.5rem;
+  justify-items: center;
+}
+.rune-slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.6rem;
+}
+.rune-grid {
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+}
+
+.rune {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.3rem 0.2rem;
+  color: var(--white);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--lime);
+    outline-offset: 2px;
+  }
+}
+
+// The diamond socket: outline, black gap, striped core.
+.rune-gem {
+  @include outlined($diamond, var(--olive-edge), var(--stripe-dark), 3px);
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  color: var(--white);
+
+  .rune-equipped & {
+    width: 104px;
+    height: 104px;
+    background: var(--lime);
+  }
+  .rune:hover & { background: var(--lime); }
+  .rune.is-selected & {
+    background: var(--orange-edge);
+    &::before { background: var(--stripe-orange); }
+  }
+
+  &-xl {
+    flex: none;
+    width: 150px;
+    height: 150px;
+    background: var(--lime);
+  }
+}
+
+.rune-name {
+  @include caps(0.85rem, 700);
+  text-align: center;
+  max-width: 13ch;
+  .rune-equipped & {
+    font-size: 0.95rem;
+    color: var(--lime);
+  }
+  .rune.is-selected & { color: var(--orange); }
+}
+
+.rune-feature {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  margin: 0.4rem 0 1.4rem;
+  @include mobile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.rune-desc {
+  font-size: 1.08rem;
+  line-height: 1.7;
+}
+
+.rune-trial {
+  margin-top: 0;
+}

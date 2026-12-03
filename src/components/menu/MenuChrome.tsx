@@ -1,13 +1,13 @@
-import { Briefcase, Crosshair, Trophy } from 'lucide-react';
+import { Crosshair, Diamond, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { FC, ReactNode, useEffect } from 'react';
 import { arsenal } from '@/data/arsenal';
 import { challenges } from '@/data/challenges';
-import { experiences } from '@/data/profile';
+import { runes } from '@/data/runes';
 import { D } from './DoomText';
 
-export type MenuTab = 'profile' | 'arsenal' | 'codex' | 'challenges';
+export type MenuTab = 'profile' | 'arsenal' | 'suit' | 'runes' | 'codex' | 'challenges';
 
 /** Set as a static `menu` property on a page component to render it inside the menu. */
 export interface MenuConfig {
@@ -17,6 +17,8 @@ export interface MenuConfig {
 export const MENU_TABS: { id: MenuTab; label: string; href: string }[] = [
   { id: 'profile', label: 'Profile', href: '/' },
   { id: 'arsenal', label: 'Arsenal', href: '/arsenal/' },
+  { id: 'suit', label: 'Suit', href: '/suit/' },
+  { id: 'runes', label: 'Runes', href: '/runes/' },
   { id: 'codex', label: 'Codex', href: '/codex/' },
   { id: 'challenges', label: 'Challenges', href: '/challenges/' },
 ];
@@ -32,7 +34,7 @@ const cleared = challenges.filter((c) => typeof c.progress === 'number' && c.pro
 
 const COUNTERS = [
   { icon: Crosshair, value: arsenal.length, label: 'Projects' },
-  { icon: Briefcase, value: experiences.length, label: 'Roles' },
+  { icon: Diamond, value: runes.length, label: 'Runes' },
   { icon: Trophy, value: cleared, label: 'Challenges cleared' },
 ];
 

@@ -103,9 +103,11 @@
   }
 }
 
-// Stat counters on the right of the bar, separated by slanted rules.
+// Stat counters on the right of the bar, separated by slanted rules. Six tabs
+// need the room on narrower screens, so the counters go first.
 .counters {
   margin-left: auto;
+  @media (max-width: 1280px) { display: none; }
   display: flex;
   align-items: center;
   gap: 1.1rem;

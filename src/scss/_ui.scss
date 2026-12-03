@@ -2,6 +2,8 @@
 @import './mixins';
 
 // The font's capital O: a square with a diamond inside (DoomText.tsx).
+.o-word { white-space: nowrap; }
+
 .o-glyph {
   position: relative;
   display: inline-block;
@@ -196,6 +198,18 @@ $hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
   @include caps(0.82rem, 600);
   padding: 0.35rem 1.1rem;
   color: var(--white);
+}
+
+// A tag that links somewhere (Suit "used in"): lime outline on hover.
+a.tag-link {
+  color: var(--white);
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--black);
+    background: var(--lime);
+    &::before { background: var(--lime); }
+  }
 }
 
 // Plain status words in the menu's colours (no pills).

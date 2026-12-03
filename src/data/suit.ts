@@ -1,0 +1,88 @@
+// Suit tab content (src/pages/suit.tsx): skills, shown like the suit upgrade
+// screen. Each category is an upgrade tree; each skill is an upgrade.
+//
+// `used` lists where the skill was put to work: an Arsenal slug (links to
+// that project) or an experience name from profile.ts (links to Profile).
+
+export type SuitIcon = 'firmware' | 'hardware' | 'control' | 'systems' | 'software';
+
+export interface SuitUpgrade {
+  name: string;
+  used: string[];
+}
+
+export interface SuitTree {
+  slug: string;
+  name: string;
+  icon: SuitIcon;
+  summary: string;
+  upgrades: SuitUpgrade[];
+}
+
+export const suit: SuitTree[] = [
+  {
+    slug: 'firmware',
+    name: 'Firmware',
+    icon: 'firmware',
+    summary: 'Code that runs on the metal: microcontrollers, RTOS tasks and drivers.',
+    upgrades: [
+      { name: 'C', used: ['ardupilot-crazyflie'] },
+      { name: 'C++', used: ['untitled-spacecraft', 'ardupilot-crazyflie', 'Reach Technologies'] },
+      { name: 'Rust', used: ['drone-from-scratch', 'untitled-spacecraft'] },
+      { name: 'FreeRTOS', used: ['untitled-spacecraft'] },
+      { name: 'STM32', used: ['UBC Thunderbikes', 'ardupilot-crazyflie'] },
+      { name: 'ESP32', used: ['untitled-spacecraft', 'esp32-wifituner', 'ardupilot-crazyflie'] },
+    ],
+  },
+  {
+    slug: 'hardware',
+    name: 'Hardware',
+    icon: 'hardware',
+    summary: 'Boards from schematic to bring-up, and the logic inside the FPGA.',
+    upgrades: [
+      { name: 'KiCad', used: ['drone-from-scratch', 'untitled-spacecraft'] },
+      { name: 'Rigid-flex PCB', used: ['Reach Technologies'] },
+      { name: 'Oscilloscope bring-up', used: ['Reach Technologies'] },
+      { name: 'VHDL', used: ['Reach Technologies'] },
+    ],
+  },
+  {
+    slug: 'control',
+    name: 'Control',
+    icon: 'control',
+    summary: 'Loops that keep motors, robots and drones where they should be.',
+    upgrades: [
+      { name: 'PID', used: ['untitled-spacecraft', 'esp32-wifituner'] },
+      { name: 'L1 adaptive', used: ['UOttawa Mechanical Engineering'] },
+      { name: 'Field-oriented control', used: ['drone-from-scratch'] },
+      { name: 'MATLAB', used: ['UVic CFAR'] },
+    ],
+  },
+  {
+    slug: 'systems',
+    name: 'Systems',
+    icon: 'systems',
+    summary: 'Buses, protocols and builds that tie the pieces together.',
+    upgrades: [
+      { name: 'CAN bus', used: ['UBC Thunderbikes'] },
+      { name: 'MAVLink', used: ['ardupilot-crazyflie'] },
+      { name: 'ArduPilot', used: ['ardupilot-crazyflie'] },
+      { name: 'Yocto', used: ['Reach Technologies'] },
+      { name: 'Docker', used: ['Reach Technologies'] },
+      { name: 'Linux', used: ['dotfiles', 'Reach Technologies'] },
+    ],
+  },
+  {
+    slug: 'software',
+    name: 'Software',
+    icon: 'software',
+    summary: 'Tools, viewers and models that run on the desktop side.',
+    upgrades: [
+      { name: 'Python', used: ['machine-learning-robot', 'ardupilot-crazyflie'] },
+      { name: 'C#', used: ['Reach Technologies'] },
+      { name: 'Odin', used: ['Reach Technologies'] },
+      { name: 'OpenGL', used: ['Reach Technologies'] },
+      { name: 'ROS', used: ['machine-learning-robot'] },
+    ],
+  },
+];

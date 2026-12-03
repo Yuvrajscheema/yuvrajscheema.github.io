@@ -1,13 +1,12 @@
 import Head from 'next/head';
 import Image from 'next/image';
-import { useState } from 'react';
 import { D } from '@/components/menu/DoomText';
-import Hex from '@/components/menu/Hex';
 import PageMeta from '@/components/menu/PageMeta';
 import Plate from '@/components/menu/Plate';
 import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
+import { useHashSelect } from '@/components/menu/useHashSelect';
 import { useListKeys } from '@/components/menu/useListKeys';
-import { experiences, profile, skillTrees } from '@/data/profile';
+import { experienceSlug, experiences, profile } from '@/data/profile';
 import type { MenuPage } from './_app';
 
 const jsonLd = {
@@ -33,8 +32,10 @@ const prompts: Prompt[] = [
   { key: 'M', label: 'Email', href: link('Email') },
 ];
 
+const JOB_SLUGS = experiences.map(experienceSlug);
+
 const Profile: MenuPage = () => {
-  const [selected, setSelected] = useState(0);
+  const [selected, setSelected] = useHashSelect(JOB_SLUGS);
   useListKeys(experiences.length, selected, setSelected);
   const job = experiences[selected];
 
@@ -137,29 +138,6 @@ const Profile: MenuPage = () => {
                 </ul>
               </div>
             </div>
-          </section>
-
-          <section className="frame" aria-labelledby="upgrades">
-            <h2 id="upgrades" className="frame-head">
-              <D>Upgrades</D>
-            </h2>
-            <ul className="upgrades">
-              {skillTrees.map((tree) => (
-                <li className="upgrade" key={tree.name}>
-                  <Hex size="sm">
-                    <span className="upgrade-initial">{tree.name[0]}</span>
-                  </Hex>
-                  <div className="upgrade-body">
-                    <h3 className="upgrade-name"><D>{tree.name}</D></h3>
-                    <ul className="tags">
-                      {tree.skills.map((s) => (
-                        <li key={s} className="tag">{s}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </li>
-              ))}
-            </ul>
           </section>
         </div>
       </div>

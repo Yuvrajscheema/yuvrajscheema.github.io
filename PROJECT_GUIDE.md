@@ -8,9 +8,11 @@ A portfolio site for Yuvraj Cheema, built with **Next.js 14 (Pages Router)** and
 
 ## 1. What this project is, in plain words
 
-- A personal website made of four "menu tabs" plus project write-up pages:
-  - **Profile** (`/`): bio, work history ("Service Record"), skills ("Upgrades").
+- A personal website made of six "menu tabs" plus project write-up pages:
+  - **Profile** (`/`): bio and work history ("Service Record").
   - **Arsenal** (`/arsenal/`): every project, listed like a weapon select screen.
+  - **Suit** (`/suit/`): skills, grouped like suit upgrade trees, each linked to where it was used.
+  - **Runes** (`/runes/`): achievements; three are "equipped" in the slots at the top.
   - **Codex** (`/codex/`): the blog. One Markdown file per entry.
   - **Challenges** (`/challenges/`): goals with progress bars.
 - There is **no database, no CMS, no server**. Content lives in `src/data/*.ts` (arrays) and `content/codex/*.md` (blog posts). Changing content means editing a file and re-deploying.
@@ -47,12 +49,17 @@ src/data/                       ALL OTHER CONTENT, as typed arrays:
   profile.ts                    Bio, links, résumé URL, skill trees, work experience.
   arsenal.ts                    Projects (Arsenal tab). Order = list order = slot number.
   challenges.ts                 Goals (Challenges tab) and their tiers.
+  suit.ts                       Skill groups and skills (Suit tab).
+  runes.ts                      Achievements (Runes tab).
+  refs.ts                       resolveRef(): an Arsenal slug or role name → label + link.
 src/pages/                      One file = one URL.
   _app.tsx                      Fonts, global styles; wraps pages that set `.menu` in MenuChrome.
   _document.tsx                 HTML shell (lang, theme-color, manifest).
   index.tsx                     Profile tab (also holds JSON-LD + site verification meta).
   arsenal.tsx                   Arsenal tab.
   challenges.tsx                Challenges tab.
+  suit.tsx                      Suit tab.
+  runes.tsx                     Runes tab.
   codex/index.tsx               Codex home.
   codex/[slug].tsx              One page per content/codex/*.md, generated at build.
   untitled_spacecraft.tsx       Project write-up — CANONICAL TEMPLATE for new write-ups.
@@ -66,6 +73,7 @@ src/components/
   menu/PageMeta.tsx             <title>, description, canonical, Open Graph — every page uses it.
   menu/CodexScreen.tsx          Codex two-pane layout (list + entry), shared by both codex pages.
   menu/useListKeys.ts           ↑/↓ (W/S) and 1–9 list navigation; useSubtabKeys for A/D sub-tabs.
+  menu/useHashSelect.ts         List selection mirrored in the URL hash (#slug deep links).
   menu/icons.tsx                Arsenal icon names → lucide-react icons.
   ProjectLayout.tsx             Layout for project write-ups ("inspect" screen).
   CadViewer.tsx                 Click-to-load 3D model viewer (Recipe 7.8).
@@ -98,7 +106,7 @@ A page joins the menu by setting a static property: `MyPage.menu = { tab: 'arsen
 ### 5.3 Keyboard controls
 
 - **Q / E** — previous / next tab (MenuChrome).
-- **↑ / ↓ or W / S** — move through the current list (`useListKeys`): service record, arsenal, codex.
+- **↑ / ↓ or W / S** — move through the current list (`useListKeys`): service record, arsenal, suit, runes, codex.
 - **1–9** — jump to an Arsenal slot.
 - **A / D** — previous / next sub-tab (Challenges filters).
 - **Prompt keys** — whatever the bottom-left prompts show: Enter (inspect / read), Esc (back), C (source), R/G/L/M on Profile.
@@ -106,7 +114,7 @@ A page joins the menu by setting a static property: `MyPage.menu = { tab: 'arsen
 
 ### 5.4 Deep links
 
-`/arsenal/#<slug>` selects that project (the `slug` field in `arsenal.ts`); selecting a project updates the hash. Write-up back-links use this to return to the right entry.
+`/arsenal/#<slug>` selects that project (the `slug` field in `arsenal.ts`); selecting a project updates the hash. Write-up back-links use this to return to the right entry. The same works on `/suit/#<slug>`, `/runes/#<slug>` and `/#<role>` (Profile; the role's name lowercased with dashes, e.g. `/#reach-technologies`), all through `useHashSelect`.
 
 ### 5.5 Deployment
 
@@ -150,7 +158,8 @@ All colours are CSS variables in `src/scss/globals.css`:
 | To change... | Edit... |
 |---|---|
 | Bio, links, résumé URL, "callsign" | `profile` in `src/data/profile.ts` |
-| Skills (Upgrades panel) | `skillTrees` in `src/data/profile.ts` |
+| Skills (Suit tab) | `suit` in `src/data/suit.ts` |
+| Achievements (Runes tab) | `runes` in `src/data/runes.ts` |
 | Tab names / order | `MENU_TABS` in `src/components/menu/MenuChrome.tsx` |
 | A page's browser title / description | the `<PageMeta>` at the top of that page |
 
@@ -170,6 +179,12 @@ To hide a draft, rename it to start with `_`.
 ### 7.4 Add or update a goal (Challenges)
 
 Edit `challenges` in `src/data/challenges.ts`. `tier` is `active`, `mastery` or `completed`; a goal counts as done when `progress >= target` (use `target: 1` for yes/no goals). `progress: 'codex'` counts Codex entries automatically. To finish a goal, set `progress` to `target`, move it to `tier: 'completed'` and add `completed: '<date>'`.
+
+### 7.4a Add a skill or an achievement
+
+**Skill:** add `{ name, used: [...] }` to a group's `upgrades` in `src/data/suit.ts`. Each `used` entry is an Arsenal `slug` or an experience `name` from `profile.ts`; the build fails on an unknown one, so typos can't ship a broken link.
+
+**Achievement:** add to `runes` in `src/data/runes.ts` (`source` works like `used`). Set `equipped: true` on exactly three: those fill the slots at the top, in array order. `icon` is one of the `RuneIcon` names, mapped to lucide icons at the top of `src/pages/runes.tsx`.
 
 ### 7.5 Add a work experience entry
 
@@ -278,8 +293,8 @@ Manual checks:
 
 ### December 2026 — Game-menu redesign (branch `doom-eternal-overhaul`)
 
-- Replaced the single scrolling page + Everforest theme with a full-screen game-menu UI modelled on Doom Eternal's pause menu (colours sampled from real menu screenshots): tab bar (Profile / Arsenal / Codex / Challenges, cycled with Q/E), lime-on-black with olive striped panels and orange selection, Chakra Petch with the diamond O, `[KEY] ACTION` prompts.
-- New pages: `/arsenal/` (all projects as a weapon list; merged the old featured cards and the "other projects" grid), `/codex/` + `/codex/<slug>/` (Markdown blog), `/challenges/` (goals with progress bars).
+- Replaced the single scrolling page + Everforest theme with a full-screen game-menu UI modelled on Doom Eternal's pause menu (colours sampled from real menu screenshots): tab bar (Profile / Arsenal / Suit / Runes / Codex / Challenges, cycled with Q/E), lime-on-black with olive striped panels and orange selection, Chakra Petch with the diamond O, `[KEY] ACTION` prompts.
+- New pages: `/arsenal/` (all projects as a weapon list; merged the old featured cards and the "other projects" grid), `/codex/` + `/codex/<slug>/` (Markdown blog), `/challenges/` (goals with progress bars), `/suit/` (skills, moved off Profile), `/runes/` (achievements).
 - Content moved out of components into `src/data/` (profile, arsenal, challenges) and `content/codex/` (Markdown).
 - `public/sitemap.xml` is now generated by `scripts/generate-sitemap.mjs` during `npm run build`.
 - Removed: `src/sections/*`, Button/Button3D/Email/SocialIcons/FloatingButton, `src/utils/OtherProjectsProp.js`, all old SCSS, `react-animated-cursor`. Added: `gray-matter`, `marked`.

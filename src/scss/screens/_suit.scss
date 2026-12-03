@@ -1,0 +1,57 @@
+// Suit tab: src/pages/suit.tsx. Reuses the Arsenal grid, list and mod panels;
+// the upgrades hang off one olive line, like an upgrade path.
+@import '../mixins';
+
+.suit-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.55rem 1.1rem;
+  @include outlined(lean(12px), var(--olive-edge), var(--stripe-dark));
+  @include caps(0.95rem, 600);
+
+  b {
+    color: var(--black);
+    background: var(--lime);
+    padding: 0.1rem 0.45rem;
+    font-size: 1.1rem;
+  }
+
+  @include mobile { display: none; }
+}
+
+.suit-summary {
+  margin: 0 0 1.4rem;
+}
+
+.suit-tree {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+
+  // the path joining the hex sockets
+  &::before {
+    content: '';
+    position: absolute;
+    left: 26px;
+    top: 24px;
+    bottom: 24px;
+    width: 3px;
+    background: var(--olive-edge);
+  }
+  .hex { z-index: 1; }
+}
+
+.suit-used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+}
+
+.suit-used-label {
+  @include caps(0.85rem, 600);
+  color: var(--text-dim);
+}

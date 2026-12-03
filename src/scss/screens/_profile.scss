@@ -103,32 +103,3 @@
     }
   }
 }
-
-// Skills, laid out like the crystal upgrade rows: hex socket, then the panel.
-.upgrades {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 1.1rem 1.5rem;
-}
-
-.upgrade {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-}
-
-.upgrade-initial {
-  @include caps(1.1rem);
-  color: var(--lime);
-}
-
-.upgrade-body {
-  flex: 1;
-  min-width: 0;
-}
-
-.upgrade-name {
-  @include caps(1.05rem);
-  color: var(--lime);
-  margin: 0.15rem 0 0.5rem;
-}

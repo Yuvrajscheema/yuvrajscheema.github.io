@@ -29,14 +29,8 @@ export const profile = {
   ],
 };
 
-// Shown like suit upgrade trees: one group per discipline.
-export const skillTrees: { name: string; skills: string[] }[] = [
-  { name: 'Firmware', skills: ['C', 'C++', 'Rust', 'FreeRTOS', 'STM32', 'ESP32'] },
-  { name: 'Hardware', skills: ['KiCad', 'Rigid-flex PCB', 'Oscilloscope bring-up', 'VHDL'] },
-  { name: 'Control', skills: ['PID', 'L1 adaptive', 'Field-oriented control', 'MATLAB'] },
-  { name: 'Systems', skills: ['CAN bus', 'MAVLink', 'ArduPilot', 'Yocto', 'Docker', 'Linux'] },
-  { name: 'Software', skills: ['Python', 'C#', 'Odin', 'OpenGL', 'ROS'] },
-];
+/** URL hash for a role, e.g. 'reach-technologies' for /#reach-technologies. */
+export const experienceSlug = (e: { name: string }) => e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
 export interface Experience {
   name: string;

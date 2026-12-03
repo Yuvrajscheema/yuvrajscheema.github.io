@@ -1,12 +1,12 @@
 import { Award } from 'lucide-react';
 import Image from 'next/image';
-import { useCallback, useEffect, useState } from 'react';
 import { D } from '@/components/menu/DoomText';
 import Hex from '@/components/menu/Hex';
 import { arsenalIcons } from '@/components/menu/icons';
 import PageMeta from '@/components/menu/PageMeta';
 import Plate from '@/components/menu/Plate';
 import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
+import { useHashSelect } from '@/components/menu/useHashSelect';
 import { useListKeys } from '@/components/menu/useListKeys';
 import { arsenal, type ArsenalEntry } from '@/data/arsenal';
 import type { MenuPage } from './_app';
@@ -19,26 +19,12 @@ function promptsFor(item: ArsenalEntry): Prompt[] {
   return p;
 }
 
+const SLUGS = arsenal.map((a) => a.slug);
+
 const Arsenal: MenuPage = () => {
-  const [selected, setSelected] = useState(0);
+  const [selected, select] = useHashSelect(SLUGS);
   const item = arsenal[selected];
   const Icon = arsenalIcons[item.icon];
-
-  // Deep links: /arsenal/#<slug> selects that entry.
-  useEffect(() => {
-    const fromHash = () => {
-      const i = arsenal.findIndex((a) => a.slug === window.location.hash.slice(1));
-      if (i >= 0) setSelected(i);
-    };
-    fromHash();
-    window.addEventListener('hashchange', fromHash);
-    return () => window.removeEventListener('hashchange', fromHash);
-  }, []);
-
-  const select = useCallback((i: number) => {
-    setSelected(i);
-    window.history.replaceState(null, '', `#${arsenal[i].slug}`);
-  }, []);
 
   useListKeys(arsenal.length, selected, select, { numberKeys: true });
 
