@@ -61,7 +61,7 @@ const Profile: MenuPage = () => {
   return (
     <>
       <PageMeta
-        title="Embedded Systems & Robotics"
+        title={profile.name}
         description="Yuvraj Cheema, Engineering Physics student at UBC. I build robots, drones, and embedded systems, from the circuit board up to the control loops."
         path="/"
         image={profile.portrait}

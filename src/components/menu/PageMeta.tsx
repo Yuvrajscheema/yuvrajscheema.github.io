@@ -5,7 +5,7 @@ import { profile } from '@/data/profile';
 const SITE = 'https://yuvrajscheema.github.io';
 
 interface PageMetaProps {
-  /** Page <title> prefix; " | Yuvraj Cheema" is appended. */
+  /** Page <title> prefix; " | Yuvraj Cheema" is appended unless it is the name itself. */
   title: string;
   description: string;
   /** Canonical path with trailing slash, e.g. '/arsenal/'. */
@@ -15,7 +15,7 @@ interface PageMetaProps {
 
 /** <head> tags every page sets: title, description, canonical, Open Graph. */
 const PageMeta: FC<PageMetaProps> = ({ title, description, path, image }) => {
-  const fullTitle = `${title} | ${profile.name}`;
+  const fullTitle = title === profile.name ? title : `${title} | ${profile.name}`;
   const url = `${SITE}${path}`;
   return (
     <Head>
