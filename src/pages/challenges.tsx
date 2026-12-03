@@ -1,28 +1,48 @@
-import { Check, Gift, Lock } from 'lucide-react';
+import {
+  BookOpen, Bike, Briefcase, Check, CircuitBoard, Crosshair, GitMerge, GraduationCap, Lock, Plane, Trophy, Wind,
+  type LucideIcon,
+} from 'lucide-react';
 import type { GetStaticProps } from 'next';
 import { useState } from 'react';
+import { D } from '@/components/menu/DoomText';
+import Hex from '@/components/menu/Hex';
 import PageMeta from '@/components/menu/PageMeta';
-import { challenges, challengeTiers, type ChallengeTier } from '@/data/challenges';
+import Plate from '@/components/menu/Plate';
+import { useSubtabKeys } from '@/components/menu/useListKeys';
+import { challenges, challengeTiers, type ChallengeIcon, type ChallengeTier } from '@/data/challenges';
 import { getCodexIndex } from '@/lib/codex';
 import type { MenuPage } from './_app';
 
-interface Props {
-  codexCount: number;
-}
+const icons: Record<ChallengeIcon, LucideIcon> = {
+  motor: Wind,
+  drone: Plane,
+  bike: Bike,
+  book: BookOpen,
+  board: CircuitBoard,
+  grad: GraduationCap,
+  git: GitMerge,
+  trophy: Trophy,
+  plane: Plane,
+  briefcase: Briefcase,
+};
 
 type Filter = 'all' | ChallengeTier;
+const FILTERS: { id: Filter; name: string }[] = [
+  { id: 'all', name: 'All' },
+  ...challengeTiers.map((t) => ({ id: t.id, name: t.name })),
+];
 
-const Challenges: MenuPage<Props> = ({ codexCount }) => {
-  const [filter, setFilter] = useState<Filter>('all');
+const Challenges: MenuPage<{ codexCount: number }> = ({ codexCount }) => {
+  const [filterIndex, setFilterIndex] = useState(0);
+  useSubtabKeys(FILTERS.length, filterIndex, setFilterIndex);
+  const filter = FILTERS[filterIndex].id;
 
   const resolved = challenges.map((c) => {
     const progress = Math.min(c.progress === 'codex' ? codexCount : c.progress, c.target);
     return { ...c, progress, done: progress >= c.target };
   });
-  const doneCount = resolved.filter((c) => c.done).length;
-  const pct = Math.round((doneCount / resolved.length) * 100);
-
-  const tiers = challengeTiers.filter((t) => filter === 'all' || t.id === filter);
+  const cleared = resolved.filter((c) => c.done).length;
+  const shown = resolved.filter((c) => filter === 'all' || c.tier === filter);
 
   return (
     <>
@@ -32,87 +52,88 @@ const Challenges: MenuPage<Props> = ({ codexCount }) => {
         path="/challenges/"
       />
 
-      <div className="challenges">
-        <header className="challenges-head panel">
-          <div>
-            <h1 className="panel-title">Challenges</h1>
-            <p className="challenges-intro">
-              Goals I&apos;m working toward, tracked like in-game challenges.
-            </p>
-          </div>
-          <div className="challenges-total">
-            <span className="challenges-total-num">
-              {doneCount}<small>/{resolved.length}</small>
-            </span>
-            <span className="eyebrow">Complete · {pct}%</span>
-            <div className="bar bar-lg" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Overall completion">
-              <span className="bar-fill bar-fill-grow" style={{ width: `${pct}%` }} />
-            </div>
-          </div>
-        </header>
-
-        <div className="segmented" role="tablist" aria-label="Filter challenges">
-          {(['all', ...challengeTiers.map((t) => t.id)] as Filter[]).map((f) => (
+      <Plate crumb="Portfolio / Challenges" title="Challenges">
+        <div className="subtabs" role="tablist" aria-label="Filter challenges">
+          <kbd className="tab-key" aria-hidden="true">A</kbd>
+          {FILTERS.map((f, i) => (
             <button
-              key={f}
+              key={f.id}
               type="button"
               role="tab"
-              aria-selected={filter === f}
-              className={`segmented-btn${filter === f ? ' is-active' : ''}`}
-              onClick={() => setFilter(f)}
+              aria-selected={i === filterIndex}
+              className={`tab${i === filterIndex ? ' is-active' : ''}`}
+              onClick={() => setFilterIndex(i)}
             >
-              {f === 'all' ? 'All' : challengeTiers.find((t) => t.id === f)!.name}
+              <D>{f.name}</D>
             </button>
           ))}
+          <kbd className="tab-key" aria-hidden="true">D</kbd>
         </div>
+      </Plate>
 
-        {tiers.map((tier) => {
-          const rows = resolved.filter((c) => c.tier === tier.id);
-          return (
-            <section className="challenge-tier" key={tier.id} aria-labelledby={`tier-${tier.id}`}>
-              <h2 className="section-label" id={`tier-${tier.id}`}>
-                {tier.name}
-                <span className="panel-count">
-                  {rows.filter((r) => r.done).length}/{rows.length}
-                </span>
-              </h2>
-              <p className="challenge-tier-blurb">{tier.blurb}</p>
-              <ul className="challenge-list">
-                {rows.map((c) => {
-                  const rowPct = Math.round((c.progress / c.target) * 100);
-                  return (
-                    <li
-                      key={c.title}
-                      className={`challenge${c.done ? ' is-done' : ''}${tier.id === 'mastery' ? ' is-mastery' : ''}`}
+      <div className="challenges">
+        <ul className="cards">
+          {shown.map((c) => {
+            const Art = icons[c.icon];
+            const pct = Math.round((c.progress / c.target) * 100);
+            return (
+              <li key={c.title} className={`card${c.done ? ' is-done' : ''}`}>
+                <div className="card-badge">
+                  <Hex tone={c.done ? 'orange' : 'lime'}>
+                    {c.done ? <Check size={24} strokeWidth={3} /> : c.progress === 0 ? <Lock size={20} /> : <Crosshair size={22} />}
+                  </Hex>
+                </div>
+
+                {c.done ? (
+                  <p className="card-kind"><D>{c.tier === 'mastery' ? 'Mastery challenge' : 'Challenge'}</D></p>
+                ) : (
+                  <div className="inset card-art" aria-hidden="true">
+                    <Art size={64} strokeWidth={1.5} />
+                  </div>
+                )}
+
+                <h2 className="card-title"><D>{c.title}</D></h2>
+                <p className="card-desc">{c.description}</p>
+                <p className="card-reward">{c.reward}</p>
+
+                {c.done ? (
+                  <div className="card-banner"><D>Completed</D></div>
+                ) : (
+                  <div className="card-progress">
+                    <p className="progress-count">
+                      <b>{c.progress}</b>/{c.target}
+                    </p>
+                    <div
+                      className="progress-bar"
+                      role="progressbar"
+                      aria-valuenow={c.progress}
+                      aria-valuemin={0}
+                      aria-valuemax={c.target}
+                      aria-label={`${c.title} progress`}
                     >
-                      <div className="challenge-badge" aria-hidden="true">
-                        {c.done ? <Check size={26} strokeWidth={3} /> : c.progress === 0 ? <Lock size={20} /> : `${rowPct}%`}
-                      </div>
-                      <div className="challenge-body">
-                        <h3 className="challenge-title">{c.title}</h3>
-                        <p className="challenge-desc">{c.description}</p>
-                        <div className="challenge-progress">
-                          <div className="bar" role="progressbar" aria-valuenow={c.progress} aria-valuemin={0} aria-valuemax={c.target} aria-label={`${c.title} progress`}>
-                            <span className="bar-fill" style={{ width: `${rowPct}%` }} />
-                          </div>
-                          <span className="challenge-count">
-                            {c.progress}/{c.target}
-                          </span>
-                        </div>
-                      </div>
-                      <div className="challenge-reward">
-                        <span className="eyebrow">
-                          <Gift size={12} aria-hidden="true" /> {c.done ? `Earned${c.completed ? ` · ${c.completed}` : ''}` : 'Reward'}
-                        </span>
-                        <span>{c.reward}</span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          );
-        })}
+                      <span style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+
+        <aside className="challenges-total" aria-label="Overall progress">
+          <div className="chevrons" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="total-box">
+            <h2 className="total-head"><D>Cleared</D></h2>
+            <Trophy size={56} strokeWidth={1.5} className="total-icon" aria-hidden="true" />
+            <p className="total-count">
+              <b>{cleared}</b>/{resolved.length}
+            </p>
+          </div>
+        </aside>
       </div>
     </>
   );
@@ -120,7 +141,7 @@ const Challenges: MenuPage<Props> = ({ codexCount }) => {
 
 Challenges.menu = { tab: 'challenges' };
 
-export const getStaticProps: GetStaticProps<Props> = async () => ({
+export const getStaticProps: GetStaticProps<{ codexCount: number }> = async () => ({
   props: { codexCount: getCodexIndex().length },
 });
 

@@ -1,17 +1,25 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowUpRight, Award } from 'lucide-react';
+import { Award } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/router';
 import { useCallback, useEffect, useState } from 'react';
+import { D } from '@/components/menu/DoomText';
+import Hex from '@/components/menu/Hex';
 import { arsenalIcons } from '@/components/menu/icons';
 import PageMeta from '@/components/menu/PageMeta';
+import Plate from '@/components/menu/Plate';
+import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
 import { useListKeys } from '@/components/menu/useListKeys';
-import { arsenal } from '@/data/arsenal';
+import { arsenal, type ArsenalEntry } from '@/data/arsenal';
 import type { MenuPage } from './_app';
 
+function promptsFor(item: ArsenalEntry): Prompt[] {
+  const p: Prompt[] = [];
+  if (item.pagePath) p.push({ key: 'ENTER', label: 'Inspect', href: item.pagePath });
+  if (item.source) p.push({ key: 'C', label: 'Source code', href: item.source, external: true });
+  if (item.external) p.push({ key: 'V', label: item.external.label, href: item.external.href, external: true });
+  return p;
+}
+
 const Arsenal: MenuPage = () => {
-  const router = useRouter();
   const [selected, setSelected] = useState(0);
   const item = arsenal[selected];
   const Icon = arsenalIcons[item.icon];
@@ -32,18 +40,7 @@ const Arsenal: MenuPage = () => {
     window.history.replaceState(null, '', `#${arsenal[i].slug}`);
   }, []);
 
-  const open = useCallback(
-    (i: number) => {
-      const a = arsenal[i];
-      if (a.pagePath) router.push(a.pagePath);
-      else if (a.source) window.open(a.source, '_blank', 'noopener');
-    },
-    [router]
-  );
-
-  useListKeys(arsenal.length, selected, select, { onConfirm: open, numberKeys: true });
-
-  const operational = arsenal.filter((a) => a.status === 'Operational').length;
+  useListKeys(arsenal.length, selected, select, { numberKeys: true });
 
   return (
     <>
@@ -54,15 +51,10 @@ const Arsenal: MenuPage = () => {
         image="/projects/robot.webp"
       />
 
+      <Plate crumb="Portfolio / Arsenal" title="Arsenal" />
+
       <div className="arsenal">
-        {/* ── Weapon list ───────────────────────────── */}
-        <nav className="arsenal-list panel" aria-label="Projects">
-          <h1 className="panel-title">
-            Arsenal
-            <span className="panel-count">
-              {operational}/{arsenal.length} operational
-            </span>
-          </h1>
+        <nav className="arsenal-list" aria-label="Projects">
           <ul role="tablist" aria-orientation="vertical">
             {arsenal.map((a, i) => {
               const ItemIcon = arsenalIcons[a.icon];
@@ -73,17 +65,15 @@ const Arsenal: MenuPage = () => {
                     role="tab"
                     aria-selected={i === selected}
                     aria-controls="arsenal-detail"
-                    className={`list-item arsenal-item${i === selected ? ' is-selected' : ''}`}
+                    className={`row${i === selected ? ' is-selected' : ''}`}
                     onClick={() => select(i)}
-                    onDoubleClick={() => open(i)}
                   >
-                    <kbd className="menu-key list-item-slot" aria-hidden="true">{i + 1}</kbd>
-                    <ItemIcon className="arsenal-item-icon" size={20} aria-hidden="true" />
-                    <span className="list-item-text">
-                      <span className="list-item-name">{a.name}</span>
-                      <span className="list-item-sub">{a.type}</span>
+                    <span className="row-key" aria-hidden="true">{i + 1}</span>
+                    <ItemIcon size={22} aria-hidden="true" />
+                    <span className="row-text">
+                      <span className="row-name"><D>{a.name}</D></span>
+                      <span className="row-sub">{a.type}</span>
                     </span>
-                    {a.status === 'In development' && <span className="tag tag-warn">WIP</span>}
                   </button>
                 </li>
               );
@@ -91,115 +81,81 @@ const Arsenal: MenuPage = () => {
           </ul>
         </nav>
 
-        {/* ── Selected weapon ───────────────────────── */}
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.article
-            key={item.slug}
-            id="arsenal-detail"
-            role="tabpanel"
-            className="arsenal-detail"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
-          >
-            <header className="arsenal-head">
-              <p className="eyebrow">
-                Slot {String(selected + 1).padStart(2, '0')} {'//'} {item.type} {'//'} {item.year}
-              </p>
-              <h2 className="arsenal-name">{item.name}</h2>
-              <span className={`tag ${item.status === 'Operational' ? 'tag-ok' : 'tag-warn'}`}>
-                {item.status}
-              </span>
-            </header>
+        <article id="arsenal-detail" role="tabpanel" className="frame arsenal-detail" key={item.slug}>
+          <h2 className="frame-head">
+            <D>{item.name}</D>
+          </h2>
 
-            <div className="arsenal-stage">
-              {item.image ? (
-                <Image
-                  src={item.image}
-                  alt={item.name}
-                  fill
-                  sizes="(max-width: 900px) 100vw, 60vw"
-                  style={{ objectFit: 'cover' }}
-                  priority={selected === 0}
-                />
-              ) : (
-                <div className="arsenal-schematic" aria-hidden="true">
-                  <Icon size={120} strokeWidth={1} />
-                  <span>Schematic only</span>
-                </div>
-              )}
-              <span className="arsenal-stage-corner tl" aria-hidden="true" />
-              <span className="arsenal-stage-corner br" aria-hidden="true" />
-            </div>
+          <p className="arsenal-info">
+            <span>{item.type}</span>
+            <span>{item.year}</span>
+            <span className={item.status === 'Operational' ? 'status-ok' : 'status-wip'}>{item.status}</span>
+          </p>
 
-            <p className="arsenal-desc">{item.description}</p>
+          <div className="inset arsenal-stage">
+            {item.image ? (
+              <Image
+                src={item.image}
+                alt={item.name}
+                fill
+                sizes="(max-width: 900px) 100vw, 60vw"
+                style={{ objectFit: 'cover' }}
+                priority={selected === 0}
+              />
+            ) : (
+              <div className="arsenal-schematic" aria-hidden="true">
+                <Icon size={110} strokeWidth={1.25} />
+              </div>
+            )}
+          </div>
 
-            {item.mods && (
-              <section className="arsenal-mods" aria-label="Key subsystems">
-                <h3 className="section-label">Mods</h3>
-                <div className="arsenal-mods-grid">
-                  {item.mods.map((m, i) => (
-                    <div className="mod" key={m.name}>
-                      <span className="mod-index">Mod {String(i + 1).padStart(2, '0')}</span>
-                      <h4 className="mod-name">{m.name}</h4>
+          <p className="arsenal-desc">{item.description}</p>
+
+          {item.mods && (
+            <>
+              <h3 className="frame-sub"><D>Mods</D></h3>
+              <ul className="mods">
+                {item.mods.map((m, i) => (
+                  <li className="mod" key={m.name}>
+                    <Hex size="sm">
+                      <span className="mod-num">{i + 1}</span>
+                    </Hex>
+                    <div className="mod-panel">
+                      <h4 className="mod-name"><D>{m.name}</D></h4>
                       <p className="mod-detail">{m.detail}</p>
                     </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            <section aria-label="Technologies">
-              <h3 className="section-label">Loadout</h3>
-              <ul className="chips">
-                {item.tech.map((t) => (
-                  <li key={t} className="chip">{t}</li>
+                  </li>
                 ))}
               </ul>
-            </section>
+            </>
+          )}
 
-            {item.mastery && (
-              <section className="mastery" aria-label="Mastery">
-                <Award size={22} aria-hidden="true" />
-                <div>
-                  <span className="mastery-label">Mastery unlocked</span>
-                  <span className="mastery-text">{item.mastery}</span>
-                </div>
-              </section>
-            )}
-
-            <div className="arsenal-actions">
-              {item.pagePath && (
-                <Link href={item.pagePath} className="btn">
-                  <kbd className="menu-key">Enter</kbd> Inspect
-                </Link>
-              )}
-              {item.source && (
-                <a href={item.source} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  Source <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-              {item.external && (
-                <a href={item.external.href} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-                  {item.external.label} <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
+          {item.mastery && (
+            <div className="mod mod-mastery">
+              <Hex size="sm" tone="orange">
+                <Award size={20} />
+              </Hex>
+              <div className="mod-panel">
+                <h4 className="mod-name"><D>Mastery</D></h4>
+                <p className="mod-detail">{item.mastery}</p>
+              </div>
             </div>
-          </motion.article>
-        </AnimatePresence>
+          )}
+
+          <h3 className="frame-sub"><D>Loadout</D></h3>
+          <ul className="tags">
+            {item.tech.map((t) => (
+              <li key={t} className="tag">{t}</li>
+            ))}
+          </ul>
+        </article>
       </div>
+
+      <PromptBar prompts={promptsFor(item)} />
     </>
   );
 };
 
-Arsenal.menu = {
-  tab: 'arsenal',
-  hints: [
-    [['1', '9'], 'Slot'],
-    [['↑', '↓'], 'Select'],
-    [['Enter'], 'Inspect'],
-  ],
-};
+Arsenal.menu = { tab: 'arsenal' };
 
 export default Arsenal;

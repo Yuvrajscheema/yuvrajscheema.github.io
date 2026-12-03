@@ -21,13 +21,7 @@ const CodexHome: MenuPage<Props> = ({ index, newSlugs }) => (
   </>
 );
 
-CodexHome.menu = {
-  tab: 'codex',
-  hints: [
-    [['↑', '↓'], 'Browse'],
-    [['Enter'], 'Read'],
-  ],
-};
+CodexHome.menu = { tab: 'codex' };
 
 export const getStaticProps: GetStaticProps<Props> = async () => {
   const index = getCodexIndex();

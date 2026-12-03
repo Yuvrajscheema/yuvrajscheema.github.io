@@ -1,31 +1,28 @@
-/* THEME — a dark, hell-lit game-menu palette. Every colour on the site comes
-   from these variables; change them here to re-theme everything.
-   Fonts (--font-display / --font-body / --font-mono) are set in _app.tsx. */
+/* THEME — taken from the in-game pause menu: black, acid lime titles, olive
+   striped panels, orange for whatever is selected. Every colour on the site
+   comes from these variables. The font (--font, Chakra Petch) is set in _app.tsx. */
 :root {
-  /* Surfaces, darkest to lightest */
-  --bg: #0b0b0c;               /* page background */
-  --panel: rgba(17, 17, 19, 0.86); /* translucent panels over the backdrop */
-  --panel-solid: #141416;
-  --panel-raised: #1b1b1e;     /* boxes inside panels (mods, cards) */
-  --line: #2a2a2e;             /* hairline borders */
-  --line-strong: #44444a;      /* emphasised borders, keycaps */
+  --black: #000;
+  --white: #f8f8f8;
+  --text-dim: #b9bea6;          /* secondary body text, slightly olive */
+  --lime: #d8fc18;              /* titles, outlines of interactive cards */
+  --olive-edge: #8f9e4c;        /* outline of tabs, prompts, panels */
+  --olive-dim: #5a6832;         /* bar end caps, dividers */
+  --olive-a: #3e4622;           /* stripe colours for olive fills */
+  --olive-b: #161a0a;
+  --orange: #f88020;            /* selected tab / row */
+  --orange-dark: #c86018;
+  --orange-edge: #f8d868;
+  --brown-a: #3a1d08;           /* completed challenge card fill */
+  --brown-b: #140801;
 
-  /* Text */
-  --text: #ece8e2;
-  --text-dim: #a8a39c;
-  --text-faint: #6f6b66;
+  /* Horizontal stripe fills — the texture every panel in the menu uses. */
+  --stripe-olive: repeating-linear-gradient(180deg, var(--olive-a) 0 1px, var(--olive-b) 1px 3px);
+  --stripe-dark: repeating-linear-gradient(180deg, #1b200d 0 1px, #050602 1px 3px);
+  --stripe-orange: repeating-linear-gradient(180deg, var(--orange) 0 2px, var(--orange-dark) 2px 3px);
+  --stripe-brown: repeating-linear-gradient(180deg, var(--brown-a) 0 1px, var(--brown-b) 1px 3px);
 
-  /* Accents */
-  --accent: #e5341d;           /* hellfire red: selection, primary buttons */
-  --accent-hot: #ff6b2c;       /* orange highlight: eyebrows, links */
-  --accent-soft: rgba(229, 52, 29, 0.14);
-  --accent-glow: rgba(229, 52, 29, 0.45);
-  --gold: #e3b14a;             /* mastery / long-term goals */
-  --ok: #7fc35a;               /* "operational" */
-  --warn: #f0a028;             /* "in development" */
-
-  --bar-height: 64px;          /* sticky tab bar */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --bar-height: 68px;
 }
 
 *,
@@ -39,44 +36,33 @@
 html {
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) var(--bg);
+  scrollbar-color: var(--olive-dim) var(--black);
   -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.55;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  color: #fff;
-  background: var(--accent);
+  color: var(--black);
+  background: var(--lime);
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border: 2px solid var(--bg);
-}
+::-webkit-scrollbar { width: 10px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--black); }
+::-webkit-scrollbar-thumb { background: var(--olive-dim); }
 
 a {
-  color: var(--accent-hot);
+  color: var(--lime);
   text-decoration: none;
-  transition: color 0.15s ease;
-}
-a:hover {
-  color: #fff;
 }
 
 button {
@@ -87,28 +73,27 @@ button {
   cursor: pointer;
 }
 
-ul {
-  list-style: none;
-}
-
-img {
-  max-width: 100%;
-}
+ul { list-style: none; }
+img { max-width: 100%; }
 
 :focus-visible {
-  outline: 2px solid var(--accent-hot);
-  outline-offset: 2px;
+  outline: 2px solid var(--orange-edge);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

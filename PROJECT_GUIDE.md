@@ -58,10 +58,14 @@ src/pages/                      One file = one URL.
   untitled_spacecraft.tsx       Project write-up — CANONICAL TEMPLATE for new write-ups.
   ardupilot_crazyflie.tsx       Project write-up.
 src/components/
-  menu/MenuChrome.tsx           Tab bar, backdrop, key-hint footer, Q/E tab switching. MENU_TABS lives here.
+  menu/MenuChrome.tsx           Tab bar (Q/E), stat counters. MENU_TABS lives here.
+  menu/PromptBar.tsx            "[ESC] BACK" prompts fixed bottom-left; each is a link and a keyboard shortcut.
+  menu/Plate.tsx                Screen title plate with breadcrumb.
+  menu/DoomText.tsx             <D>: the diamond-O display text.
+  menu/Hex.tsx                  Hexagon icon socket.
   menu/PageMeta.tsx             <title>, description, canonical, Open Graph — every page uses it.
   menu/CodexScreen.tsx          Codex two-pane layout (list + entry), shared by both codex pages.
-  menu/useListKeys.ts           ↑/↓ (W/S), Enter and 1–9 keyboard navigation for menu lists.
+  menu/useListKeys.ts           ↑/↓ (W/S) and 1–9 list navigation; useSubtabKeys for A/D sub-tabs.
   menu/icons.tsx                Arsenal icon names → lucide-react icons.
   ProjectLayout.tsx             Layout for project write-ups ("inspect" screen).
   CadViewer.tsx                 Click-to-load 3D model viewer (Recipe 7.8).
@@ -71,9 +75,9 @@ src/lib/
 src/scss/
   globals.css                   THEME: every colour as a CSS variable (§6). Reset + base elements.
   index.scss                    Imports every partial below. A new partial must be added here.
-  _mixins.scss                  `mobile`, `display`, `mono`, `notch` mixins (+ 900px breakpoint).
-  _chrome.scss                  .menu-* (tab bar, footer, backdrop, keycaps).
-  _ui.scss                      Shared pieces: .panel, .list-item, .btn, .chip, .tag, .bar, .mastery...
+  _mixins.scss                  `mobile`, `caps`, `outlined` mixins and the `lean()` shape (+ 900px breakpoint).
+  _chrome.scss                  Tab bar, title plate, sub-tabs, prompts.
+  _ui.scss                      Shared pieces: .o-glyph, .frame, .row, .hex, .tag, .inset, progress, .btn.
   _prose.scss                   Long-form text: Codex entries and write-ups (.prose, figures).
   screens/_<name>.scss          One per screen: profile, arsenal, codex, challenges, project-page, cad-viewer.
 scripts/generate-sitemap.mjs    Writes public/sitemap.xml from src/pages + content/codex. Runs on build.
@@ -89,13 +93,15 @@ public/                         Served verbatim: images (projects/, etc/), model
 
 ### 5.2 The menu chrome
 
-A page joins the menu by setting a static property: `MyPage.menu = { tab: 'arsenal', hints: [[['↑','↓'], 'Select']] }` (type `MenuPage` from `_app.tsx`). `_app.tsx` wraps it in `MenuChrome`, which stays mounted across navigations, so the tab underline animates between tabs. `hints` are the keycap prompts shown bottom-right. Pages without `.menu` render bare.
+A page joins the menu by setting a static property: `MyPage.menu = { tab: 'arsenal' }` (type `MenuPage` from `_app.tsx`). `_app.tsx` wraps it in `MenuChrome`, which stays mounted across navigations. Each page renders its own `<Plate>` title and, if it has actions, a `<PromptBar prompts={[{ key: 'ESC', label: 'Back', href: '/codex/' }]} />`. Pages without `.menu` render bare.
 
 ### 5.3 Keyboard controls
 
 - **Q / E** — previous / next tab (MenuChrome).
 - **↑ / ↓ or W / S** — move through the current list (`useListKeys`): service record, arsenal, codex.
-- **1–9** — jump to an Arsenal slot. **Enter** — open the selected project's write-up (or source).
+- **1–9** — jump to an Arsenal slot.
+- **A / D** — previous / next sub-tab (Challenges filters).
+- **Prompt keys** — whatever the bottom-left prompts show: Enter (inspect / read), Esc (back), C (source), R/G/L/M on Profile.
 - Keys are ignored while typing in a field or when Cmd/Ctrl/Alt is held.
 
 ### 5.4 Deep links
@@ -115,21 +121,25 @@ npm run deploy
 
 ## 6. Theme reference
 
+The look copies the in-game pause menu of Doom Eternal (the MAP / ARSENAL / CODEX / CHALLENGES screens): black, acid-lime titles, olive striped panels, orange for whatever is selected. Reference screenshots of the real menus were used to sample every colour; keep to this vocabulary rather than adding new effects (no gradients, glows, or rounded "cards" except the challenge cards, which are rounded in the game too).
+
 All colours are CSS variables in `src/scss/globals.css`:
 
 | Variable | Value | Role |
 |---|---|---|
-| `--bg` | `#0b0b0c` | Page background |
-| `--panel` / `--panel-solid` | translucent `#111113` / `#141416` | Panels |
-| `--panel-raised` | `#1b1b1e` | Boxes inside panels (mods, cards, skill trees) |
-| `--line` / `--line-strong` | `#2a2a2e` / `#44444a` | Borders, keycaps |
-| `--text` / `--text-dim` / `--text-faint` | `#ece8e2` / `#a8a39c` / `#6f6b66` | Text levels |
-| `--accent` | `#e5341d` | Hellfire red: selection, primary buttons, brackets |
-| `--accent-hot` | `#ff6b2c` | Orange: eyebrows, links, icons |
-| `--gold` | `#e3b14a` | Mastery / long-term goals |
-| `--ok` / `--warn` | `#7fc35a` / `#f0a028` | Operational / in development |
+| `--black` | `#000` | Page background (pure black, as in the game) |
+| `--lime` | `#d8fc18` | Titles, card outlines, hex sockets, progress fill |
+| `--olive-edge` / `--olive-dim` | `#8f9e4c` / `#5a6832` | Outlines of tabs, rows, panels; dividers |
+| `--olive-a` / `--olive-b` | `#3e4622` / `#161a0a` | Stripe colours of olive fills |
+| `--orange` / `--orange-dark` / `--orange-edge` | `#f88020` / `#c86018` / `#f8d868` | Selected tab or row; completed challenges; mastery |
+| `--white` / `--text-dim` | `#f8f8f8` / `#b9bea6` | Body text / secondary text |
+| `--stripe-olive`, `--stripe-dark`, `--stripe-orange`, `--stripe-brown` | | The horizontal-stripe fills every panel uses |
 
-Fonts are set in `_app.tsx`: `--font-display` (Barlow Condensed, all headings and menu text, uppercase), `--font-body` (Barlow), `--font-mono` (Share Tech Mono, small labels). The `display` and `mono` mixins in `_mixins.scss` apply them.
+**Font:** Chakra Petch only (set in `_app.tsx` as `--font`): bold caps for menu text, medium sentence case for reading.
+
+**Shapes** (all in `_mixins.scss` / `_ui.scss`): the `outlined($shape, $border, $fill)` mixin draws a clip-path shape with a real outline; `lean()` is the parallelogram used by tabs, prompts, tags and buttons. Building blocks: `.tab`, `.plate` (arrow-shaped title), `.frame` + `.frame-head` (chamfered panel with striped title strip), `.row` (selectable list button), `.hex` (`Hex.tsx`), `.mod` (hex + panel row), `.card` (challenge card), `.inset` (black picture box with lime rounded outline), `.prompt` (`[KEY] ACTION`).
+
+**The diamond O:** the game's font draws capital O as a square with a diamond inside. `DoomText.tsx` (`<D>`) wraps each O in `.o-glyph`, which CSS redraws; the letter stays a real "O" for search and screen readers. Use `<D>` for headings, tabs, row names and card titles only — not for small meta text, where it reads as a missing glyph.
 
 ## 7. Recipes — exact steps for common changes
 
@@ -237,7 +247,7 @@ python3 -m http.server 8080 -d out   # then open http://localhost:8080 and click
 ```
 
 Manual checks:
-- Every tab renders with content immediately; Q/E switch tabs; ↑/↓ move through lists.
+- Every tab renders with content immediately; Q/E switch tabs; ↑/↓ move through lists; prompt keys work.
 - Arsenal: each project with a write-up opens it with Enter / Inspect; the back-link returns to the same project.
 - Codex: every entry opens; ↑/↓ move between entries.
 - At a phone-sized width (≤ 390 px) nothing scrolls sideways and the tab bar fits.
@@ -251,7 +261,8 @@ Manual checks:
 | Build fails: `content/codex/x.md: missing frontmatter "date"` | Add the missing field to that post's frontmatter. |
 | `Comments inside children section of tag` lint error | A literal `//` in JSX text — write it as `{'//'}`. |
 | New styles don't apply | The partial isn't imported in `src/scss/index.scss`, or the className doesn't match. |
-| A style is ignored only on mobile | A later rule with equal specificity overrides the media query; raise specificity or move the rule after it (see the Q/E keycap rule at the end of `_chrome.scss`). |
+| A style is ignored only on mobile | A later rule with equal specificity overrides the media query; raise specificity or move the rule after it. |
+| A clipped shape lost its outline | Shapes using `outlined()` paint the outline as the element background and the fill in `::before`; a `background` override on the element replaces the outline colour, so set the fill on `&::before`. |
 | Page is blank until JS loads | Hard Rule 5 — remove Framer `initial` opacity from page content. |
 | `Module not found: fs` in the browser bundle | Hard Rule 7 — a client component imported `src/lib/codex.ts`. |
 | New page 404s | Filename must be lowercase; URL uses the trailing-slash form `/slug/`. |
@@ -267,7 +278,7 @@ Manual checks:
 
 ### December 2026 — Game-menu redesign (branch `doom-eternal-overhaul`)
 
-- Replaced the single scrolling page + Everforest theme with a full-screen game-menu UI: tab bar (Profile / Arsenal / Codex / Challenges, cycled with Q/E), dark red-lit theme, Barlow Condensed / Barlow / Share Tech Mono fonts.
+- Replaced the single scrolling page + Everforest theme with a full-screen game-menu UI modelled on Doom Eternal's pause menu (colours sampled from real menu screenshots): tab bar (Profile / Arsenal / Codex / Challenges, cycled with Q/E), lime-on-black with olive striped panels and orange selection, Chakra Petch with the diamond O, `[KEY] ACTION` prompts.
 - New pages: `/arsenal/` (all projects as a weapon list; merged the old featured cards and the "other projects" grid), `/codex/` + `/codex/<slug>/` (Markdown blog), `/challenges/` (goals with progress bars).
 - Content moved out of components into `src/data/` (profile, arsenal, challenges) and `content/codex/` (Markdown).
 - `public/sitemap.xml` is now generated by `scripts/generate-sitemap.mjs` during `npm run build`.

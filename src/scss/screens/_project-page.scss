@@ -2,28 +2,10 @@
 @import '../mixins';
 
 .project-page {
-  max-width: 920px;
-  margin: 0 auto;
+  max-width: 1040px;
+}
 
-  &-header {
-    .arsenal-name {
-      margin: 0.5rem 0 0.25rem;
-    }
-    .chips {
-      margin-top: 1.25rem;
-    }
-  }
-
-  &-image {
-    margin: 2rem 0;
-  }
-
-  &-content {
-    section {
-      margin-bottom: 2.5rem;
-    }
-    section > h2:first-child {
-      margin-top: 0;
-    }
-  }
+.project-page-content {
+  margin-top: 2rem;
+  section { margin-bottom: 2.25rem; }
 }

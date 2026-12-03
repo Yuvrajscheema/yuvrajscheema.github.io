@@ -6,10 +6,15 @@
 
 export type ChallengeTier = 'active' | 'mastery' | 'completed';
 
+/** Icon names map to lucide-react icons in src/pages/challenges.tsx. */
+export type ChallengeIcon = 'motor' | 'drone' | 'bike' | 'book' | 'board' | 'grad' | 'git' | 'trophy' | 'plane' | 'briefcase';
+
 export interface Challenge {
   title: string;
   description: string;
   tier: ChallengeTier;
+  /** Picture shown in the card's art box. */
+  icon: ChallengeIcon;
   progress: number | 'codex';
   target: number;
   /** What finishing it unlocks — flavour text in the reward slot. */
@@ -28,6 +33,7 @@ export const challenges: Challenge[] = [
   // ── Active ───────────────────────────────────────────────
   {
     title: 'Spin it sensorless',
+    icon: 'motor',
     description: 'Run a brushless motor closed-loop with sensorless FOC on my own ESC board, in Rust.',
     tier: 'active',
     progress: 2,
@@ -36,6 +42,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Fly what I built',
+    icon: 'drone',
     description: 'Take the from-scratch racing drone (frame, ESC, firmware) through its first stable flight.',
     tier: 'active',
     progress: 0,
@@ -44,6 +51,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Dashboard on the road',
+    icon: 'bike',
     description: "Ship the Thunderbikes dashboard firmware on the bike for a full competition season.",
     tier: 'active',
     progress: 1,
@@ -52,6 +60,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Open the Codex',
+    icon: 'book',
     description: 'Publish ten Codex entries: build logs, debugging stories, and notes worth sharing.',
     tier: 'active',
     progress: 'codex',
@@ -62,6 +71,7 @@ export const challenges: Challenge[] = [
   // ── Mastery ──────────────────────────────────────────────
   {
     title: 'Full-stack hardware',
+    icon: 'board',
     description: 'Design, fabricate, and write the firmware for a board that ends up in a shipped product.',
     tier: 'mastery',
     progress: 0,
@@ -70,6 +80,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Graduate Engineering Physics',
+    icon: 'grad',
     description: 'Finish the UBC Engineering Physics degree, Class of 2029.',
     tier: 'mastery',
     progress: 2,
@@ -78,6 +89,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Upstream contribution',
+    icon: 'git',
     description: 'Land a merged change in an open-source flight stack or embedded Rust crate.',
     tier: 'mastery',
     progress: 0,
@@ -88,6 +100,7 @@ export const challenges: Challenge[] = [
   // ── Completed ────────────────────────────────────────────
   {
     title: 'Win robot summer',
+    icon: 'trophy',
     description: 'Take first place in the UBC ENPH 253 autonomous robot competition.',
     tier: 'completed',
     progress: 1,
@@ -97,6 +110,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Port a flight stack',
+    icon: 'plane',
     description: 'Get ArduPilot flying on the Crazyflie 2.1 with wireless MAVLink.',
     tier: 'completed',
     progress: 1,
@@ -106,6 +120,7 @@ export const challenges: Challenge[] = [
   },
   {
     title: 'Four engineering roles',
+    icon: 'briefcase',
     description: 'Work real engineering roles across research, student teams, and industry.',
     tier: 'completed',
     progress: 4,

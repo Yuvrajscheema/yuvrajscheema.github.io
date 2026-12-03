@@ -1,319 +1,279 @@
-// Shared building blocks used across screens.
+// Shared pieces of the menu language.
 @import './mixins';
 
-// Panel with corner brackets.
-.panel {
+// The font's capital O: a square with a diamond inside (DoomText.tsx).
+.o-glyph {
   position: relative;
-  padding: clamp(1.1rem, 2.2vw, 1.75rem);
-  background: var(--panel);
-  border: 1px solid var(--line);
+  display: inline-block;
+  padding: 0 0.035em; // the game's O is a full-width square, wider than this font's O
+  line-height: 1;
+  -webkit-text-fill-color: transparent;
+  color: inherit;
 
   &::before,
   &::after {
     content: '';
     position: absolute;
-    width: 14px;
-    height: 14px;
-    pointer-events: none;
+    border: solid currentColor;
   }
+  // square, cap height, same stroke as the letters
   &::before {
-    top: -1px;
-    left: -1px;
-    border-top: 2px solid var(--accent);
-    border-left: 2px solid var(--accent);
+    left: 0.06em;
+    right: 0.06em;
+    top: 0.13em;
+    bottom: 0.16em;
+    border-width: 0.11em;
   }
+  // diamond
   &::after {
-    right: -1px;
-    bottom: -1px;
-    border-right: 2px solid var(--line-strong);
-    border-bottom: 2px solid var(--line-strong);
+    left: 50%;
+    top: 50%;
+    width: 0.25em;
+    height: 0.25em;
+    margin-top: -0.015em;
+    border-width: 0.065em;
+    transform: translate(-50%, -50%) rotate(45deg);
   }
 }
 
-.panel-title {
-  @include display(800, 0.08em);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  padding-bottom: 0.75rem;
-  margin-bottom: 1.25rem;
-  border-bottom: 1px solid var(--line);
-  position: relative;
+// ── Frame: the big panel with a striped header strip ─────
+// Chamfered top corners; the title sits centred in the strip, as on the summary screen.
+$frame-shape: polygon(28px 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%, 0 28px);
 
-  &::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    width: 56px;
-    height: 2px;
-    background: var(--accent);
+.frame {
+  @include outlined($frame-shape, var(--olive-edge), var(--black), 3px);
+  padding: 0 clamp(1rem, 2.4vw, 2rem) clamp(1.25rem, 2.4vw, 2rem);
+}
+
+.frame-head {
+  @include outlined(
+    polygon(16px 0, calc(100% - 16px) 0, 100% 100%, 0 100%),
+    var(--olive-dim),
+    var(--stripe-olive)
+  );
+  @include caps(clamp(1.4rem, 2.4vw, 1.9rem));
+  margin: 12px -0.5rem 1.4rem;
+  padding: 0.45rem 2rem;
+  color: var(--lime);
+  text-align: center;
+
+  &.is-left {
+    text-align: left;
   }
 }
 
-.panel-count {
-  @include mono(0.72rem);
-  color: var(--text-faint);
-  white-space: nowrap;
+// Smaller sub-heading inside frames.
+.frame-sub {
+  @include caps(1.05rem);
+  color: var(--lime);
+  margin: 1.75rem 0 0.8rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--olive-dim);
 }
 
-.section-label {
-  @include display(700, 0.2em);
+// ── Row: selectable list button (like the Customize menu) ─
+// A notched tab on the left, slanted right end. Orange when selected.
+$row-shape: polygon(0 0, 18px 0, 22px 5px, calc(100% - 14px) 5px, 100% 50%, calc(100% - 14px) calc(100% - 3px), 22px calc(100% - 3px), 18px 100%, 0 100%);
+
+.row {
+  @include outlined($row-shape, var(--olive-edge), var(--stripe-olive));
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.95rem;
-  color: var(--text-dim);
-  margin: 1.75rem 0 0.85rem;
-
-  &::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, var(--line-strong), transparent);
-  }
-}
-
-.eyebrow {
-  @include mono(0.72rem);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--accent-hot);
-}
-
-// Selectable row in a menu list (experience, arsenal, codex).
-.list-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
   width: 100%;
-  padding: 0.7rem 0.9rem;
+  min-height: 52px;
+  padding: 0.55rem 1.6rem 0.5rem 1.9rem;
   text-align: left;
-  color: var(--text-dim);
-  border-left: 3px solid transparent;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  color: var(--white);
 
   &:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.035);
+    color: var(--lime);
   }
 
   &.is-selected {
-    color: #fff;
-    border-left-color: var(--accent);
-    background: linear-gradient(90deg, rgba(229, 52, 29, 0.3), rgba(229, 52, 29, 0.04) 85%);
-
-    .list-item-index,
-    .list-item-slot {
-      color: #fff;
-      border-color: var(--accent);
+    background: var(--orange-edge);
+    color: var(--white);
+    &::before {
+      background: var(--stripe-orange);
+    }
+    .row-sub {
+      color: var(--white);
     }
   }
-
-  &-index {
-    @include mono(0.75rem);
-    color: var(--text-faint);
-  }
-
-  &-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-  }
-
-  &-name {
-    @include display(700, 0.06em);
-    font-size: 1.12rem;
-  }
-
-  &-sub {
-    @include mono(0.68rem);
-    color: var(--text-faint);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 
-// Buttons
-.btn {
-  @include display(700, 0.14em);
-  @include notch(8px);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0.7rem 1.3rem;
-  font-size: 1rem;
-  color: #fff;
-  background: var(--accent);
-  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-
-  &:hover {
-    color: #fff;
-    background: #ff4426;
-    box-shadow: 0 0 24px var(--accent-glow);
-  }
-  &:active {
-    transform: translateY(1px);
-  }
-
-  .menu-key {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(0, 0, 0, 0.15);
-    height: 1.35rem;
-  }
-}
-
-.btn-ghost {
-  clip-path: none;
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--line-strong);
-
-  &:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    box-shadow: none;
-  }
-}
-
-// Chips (technologies)
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.chip {
-  @include mono(0.74rem);
-  padding: 0.35rem 0.7rem;
-  color: var(--text);
-  border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.03);
-}
-
-// Status tags
-.tag {
-  @include mono(0.65rem);
-  display: inline-block;
-  padding: 0.15rem 0.5rem;
-  border: 1px solid currentColor;
-  white-space: nowrap;
-
-  &-ok { color: var(--ok); }
-  &-warn { color: var(--warn); }
-  &-new {
-    color: #fff;
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-}
-
-// Segmented progress bar
-.bar {
-  position: relative;
+.row-text {
   flex: 1;
-  height: 8px;
-  background: #1f1f22;
-  border: 1px solid var(--line);
-  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
 
-  // notches every 10%
-  &::after {
+.row-name {
+  @include caps(1.05rem);
+}
+
+.row-sub {
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row-key {
+  @include caps(1rem);
+  flex: none;
+  width: 1.1rem;
+  text-align: center;
+}
+
+// ── Hexagon socket (Hex.tsx) ─────────────────────────────
+$hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+
+.hex {
+  position: relative;
+  flex: none;
+  display: inline-block;
+  width: 76px;
+  height: 66px;
+  clip-path: $hex;
+  background: var(--lime);
+
+  &-sm {
+    width: 54px;
+    height: 47px;
+  }
+
+  // black gap, then the inner ring
+  &::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--bg) calc(10% - 2px) 10%);
-    pointer-events: none;
+    inset: 4px 5px;
+    clip-path: $hex;
+    background: var(--black);
   }
+}
 
-  &-lg {
-    height: 14px;
+.hex-ring {
+  position: absolute;
+  inset: 8px 10px;
+  clip-path: $hex;
+  background: var(--lime);
+  .hex-sm & {
+    inset: 6px 7px;
   }
+}
 
-  &-fill {
+.hex-core {
+  position: absolute;
+  inset: 11px 13px;
+  clip-path: $hex;
+  display: grid;
+  place-items: center;
+  background: var(--stripe-dark);
+  color: var(--white);
+  .hex-sm & {
+    inset: 8px 9px;
+  }
+}
+
+.hex-orange {
+  background: var(--orange-edge);
+  .hex-ring { background: var(--orange); }
+  .hex-core { background: var(--stripe-brown); }
+}
+
+// ── Tags: small leaning labels for tech ──────────────────
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  @include outlined(lean(9px), var(--olive-dim), var(--stripe-dark));
+  @include caps(0.82rem, 600);
+  padding: 0.35rem 1.1rem;
+  color: var(--white);
+}
+
+// Plain status words in the menu's colours (no pills).
+.status {
+  @include caps(0.95rem);
+  &-ok { color: var(--lime); }
+  &-wip { color: var(--orange); }
+}
+
+// ── Inset: black picture box with a rounded lime outline (card art) ─
+.inset {
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--lime);
+  border-radius: 12px;
+  background: var(--black);
+}
+
+// ── Progress: "0/1" with the current value in a lime box, then an outlined bar ─
+.progress-count {
+  @include caps(1.6rem);
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.1rem;
+  color: var(--white);
+
+  b {
+    display: inline-block;
+    min-width: 1.05em;
+    padding: 0 0.15em;
+    color: var(--black);
+    background: var(--lime);
+    text-align: center;
+    line-height: 1.05;
+  }
+}
+
+.progress-bar {
+  height: 16px;
+  margin-top: 0.4rem;
+  padding: 2px;
+  border: 2px solid var(--white);
+
+  span {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--accent), var(--accent-hot));
-    box-shadow: 0 0 12px var(--accent-glow);
+    background: var(--lime);
   }
 }
 
-// Segmented filter control
-.segmented {
+// ── Buttons: same shape as the tabs ──────────────────────
+.btn {
+  @include outlined(lean(14px), var(--olive-edge), var(--stripe-olive));
+  @include caps(1rem);
   display: inline-flex;
-  flex-wrap: wrap;
-  border: 1px solid var(--line-strong);
-  margin: 1.5rem 0 0.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.9rem;
+  color: var(--white);
 
-  &-btn {
-    @include display(700, 0.16em);
-    padding: 0.55rem 1.1rem;
-    font-size: 0.95rem;
-    color: var(--text-dim);
-    transition: background 0.15s ease, color 0.15s ease;
-
-    & + & {
-      border-left: 1px solid var(--line);
-    }
-    &:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
-    }
-    &.is-active {
-      color: #fff;
-      background: var(--accent);
-    }
+  &:hover {
+    background: var(--orange-edge);
+    &::before { background: var(--stripe-orange); }
   }
 }
 
-// Mastery strip (gold)
-.mastery {
+.btn-row {
   display: flex;
-  align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-top: 1.5rem;
-  padding: 0.85rem 1.1rem;
-  color: var(--gold);
-  border: 1px solid rgba(227, 177, 74, 0.45);
-  background: linear-gradient(90deg, rgba(227, 177, 74, 0.13), transparent);
-
-  div {
-    display: flex;
-    flex-direction: column;
-  }
-  &-label {
-    @include mono(0.68rem);
-  }
-  &-text {
-    @include display(700, 0.05em);
-    font-size: 1.15rem;
-    color: var(--text);
-  }
 }
 
 .back-link {
-  @include mono(0.78rem);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.bar-fill-grow {
-  animation: barGrow 0.9s var(--ease) both;
-  transform-origin: left;
-}
-
-@keyframes barGrow {
-  from {
-    transform: scaleX(0);
-  }
+  @include caps(0.95rem, 600);
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: var(--white);
+  &:hover { color: var(--lime); }
 }

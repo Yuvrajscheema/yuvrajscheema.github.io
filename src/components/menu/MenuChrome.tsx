@@ -1,18 +1,17 @@
-import { motion } from 'framer-motion';
+import { Briefcase, Crosshair, Trophy } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { FC, ReactNode, useEffect } from 'react';
-import { profile } from '@/data/profile';
+import { arsenal } from '@/data/arsenal';
+import { challenges } from '@/data/challenges';
+import { experiences } from '@/data/profile';
+import { D } from './DoomText';
 
 export type MenuTab = 'profile' | 'arsenal' | 'codex' | 'challenges';
-
-/** Footer key hint: keys shown as keycaps, then a label. */
-export type KeyHint = [string[], string];
 
 /** Set as a static `menu` property on a page component to render it inside the menu. */
 export interface MenuConfig {
   tab: MenuTab;
-  hints?: KeyHint[];
 }
 
 export const MENU_TABS: { id: MenuTab; label: string; href: string }[] = [
@@ -29,10 +28,17 @@ export const ignoreKey = (e: KeyboardEvent) => {
   return !!el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName));
 };
 
+const cleared = challenges.filter((c) => typeof c.progress === 'number' && c.progress >= c.target).length;
+
+const COUNTERS = [
+  { icon: Crosshair, value: arsenal.length, label: 'Projects' },
+  { icon: Briefcase, value: experiences.length, label: 'Roles' },
+  { icon: Trophy, value: cleared, label: 'Challenges cleared' },
+];
+
 /**
- * Full-screen menu chrome around every page (mounted once in _app.tsx so it
- * persists between tabs): tab bar across the top, cycled with Q / E; the dark
- * panel backdrop; and a key-hint footer.
+ * The pause-menu frame around every page (mounted once in _app.tsx, so it
+ * stays put between tabs): the tab bar, cycled with Q / E, and the counters.
  */
 const MenuChrome: FC<{ config: MenuConfig; children: ReactNode }> = ({ config, children }) => {
   const router = useRouter();
@@ -52,76 +58,45 @@ const MenuChrome: FC<{ config: MenuConfig; children: ReactNode }> = ({ config, c
 
   return (
     <div className="menu">
-      <div className="menu-backdrop" aria-hidden="true" />
-
       <header className="menu-bar">
-        <Link href="/" className="menu-brand" aria-label="Home">
-          <span className="menu-brand-mark">{profile.callsign}</span>
-          <span className="menu-brand-name">{profile.name}</span>
-        </Link>
+        <div className="menu-bar-band">
+          <nav className="tabs" aria-label="Main navigation">
+            <kbd className="tab-key" aria-hidden="true">Q</kbd>
+            <ul>
+              {MENU_TABS.map((tab) => {
+                const isActive = tab.id === config.tab;
+                return (
+                  <li key={tab.id}>
+                    <Link
+                      href={tab.href}
+                      className={`tab${isActive ? ' is-active' : ''}`}
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      <D>{tab.label}</D>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <kbd className="tab-key" aria-hidden="true">E</kbd>
+          </nav>
 
-        <nav className="menu-tabs" aria-label="Main navigation">
-          <kbd className="menu-key menu-tabs-key" aria-hidden="true">Q</kbd>
-          <ul>
-            {MENU_TABS.map((tab) => {
-              const isActive = tab.id === config.tab;
-              return (
-                <li key={tab.id}>
-                  <Link
-                    href={tab.href}
-                    className={`menu-tab${isActive ? ' is-active' : ''}`}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    {tab.label}
-                    {isActive && (
-                      <motion.span layoutId="menu-tab-underline" className="menu-tab-underline" />
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
+          <ul className="counters">
+            {COUNTERS.map(({ icon: Icon, value, label }) => (
+              <li key={label} className="counter-item" title={label}>
+                <Icon size={22} aria-hidden="true" />
+                <span className="visually-hidden">{label}: </span>
+                {value}
+              </li>
+            ))}
           </ul>
-          <kbd className="menu-key menu-tabs-key" aria-hidden="true">E</kbd>
-        </nav>
-
-        <a href={profile.resume} target="_blank" rel="noopener noreferrer" className="menu-resume">
-          Resume
-        </a>
+        </div>
       </header>
 
-      {/* key: replays the CSS enter animation when the tab changes */}
+      {/* key: replays the short open animation when the tab changes */}
       <main key={config.tab} className="menu-main">
         {children}
       </main>
-
-      <footer className="menu-footer">
-        <div className="menu-footer-links">
-          {profile.links.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            >
-              {l.label}
-            </a>
-          ))}
-        </div>
-        <div className="menu-footer-hints" aria-hidden="true">
-          {(config.hints ?? []).map(([keys, label]) => (
-            <span key={label} className="menu-hint">
-              {keys.map((k) => (
-                <kbd key={k} className="menu-key">{k}</kbd>
-              ))}
-              {label}
-            </span>
-          ))}
-          <span className="menu-hint">
-            <kbd className="menu-key">Q</kbd>
-            <kbd className="menu-key">E</kbd>
-            Switch tab
-          </span>
-        </div>
-      </footer>
     </div>
   );
 };

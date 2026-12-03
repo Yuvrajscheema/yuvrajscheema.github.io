@@ -1,5 +1,5 @@
 // Every stylesheet, in cascade order. A className in a .tsx file is defined in
-// the partial named after it: .menu-* → _chrome, .arsenal-* → screens/_arsenal.
+// the partial named after it: .menu-*/.tab/.prompt → _chrome, .frame/.row/.hex → _ui.
 @import './chrome';
 @import './ui';
 @import './prose';

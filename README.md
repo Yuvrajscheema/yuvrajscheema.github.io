@@ -2,7 +2,7 @@
 
 Personal portfolio site, live at **[yuvrajscheema.github.io](https://yuvrajscheema.github.io)**.
 
-Built with Next.js 14 (Pages Router, static export), TypeScript, SCSS, and Framer Motion, styled as a game pause menu (inspired by Doom Eternal's inventory screens), with a Markdown blog. Deployed to GitHub Pages.
+Built with Next.js 14 (Pages Router, static export), TypeScript and SCSS, styled as a game pause menu (inspired by Doom Eternal's inventory screens), with a Markdown blog. Deployed to GitHub Pages.
 
 ## Quick start
 

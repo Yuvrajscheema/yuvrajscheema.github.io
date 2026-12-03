@@ -1,13 +1,16 @@
-import { ArrowLeft, ArrowUpRight, Award } from 'lucide-react';
+import { Award } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { FC, ReactNode } from 'react';
+import { D } from '@/components/menu/DoomText';
+import Hex from '@/components/menu/Hex';
 import PageMeta from '@/components/menu/PageMeta';
+import Plate from '@/components/menu/Plate';
+import PromptBar, { type Prompt } from '@/components/menu/PromptBar';
 
 interface ProjectLayoutProps {
   /** Project name — used for the page heading and the <title>. */
   title: string;
-  /** Matching `slug` in src/data/arsenal.ts — the back link returns to it. */
+  /** Matching `slug` in src/data/arsenal.ts — [ESC] returns to it. */
   arsenalSlug: string;
   /** Page path with trailing slash, e.g. '/untitled_spacecraft/'. */
   path: string;
@@ -15,7 +18,7 @@ interface ProjectLayoutProps {
   description: string;
   /** Hero image path under public/, e.g. '/projects/robot.webp'. */
   image: string;
-  /** Technologies used — rendered as chips. */
+  /** Technologies used — rendered as tags. */
   tech: string[];
   /** GitHub repository URL. */
   github?: string;
@@ -30,9 +33,9 @@ interface ProjectLayoutProps {
 }
 
 /**
- * Shared layout for project write-up pages (e.g. /untitled_spacecraft/), shown
- * inside the menu under the Arsenal tab like an "inspect weapon" screen. Pages
- * must also set `Page.menu = { tab: 'arsenal' }` — see untitled_spacecraft.tsx.
+ * Project write-up pages (e.g. /untitled_spacecraft/): the "inspect" view of
+ * an Arsenal entry. Pages must also set `Page.menu = { tab: 'arsenal' }` —
+ * see untitled_spacecraft.tsx.
  */
 const ProjectLayout: FC<ProjectLayoutProps> = ({
   title,
@@ -46,59 +49,51 @@ const ProjectLayout: FC<ProjectLayoutProps> = ({
   timeframe,
   accolades,
   children,
-}) => (
-  <div className="project-page">
-    <PageMeta title={title} description={description} path={path} image={image} />
+}) => {
+  const prompts: Prompt[] = [{ key: 'ESC', label: 'Back', href: `/arsenal/#${arsenalSlug}` }];
+  if (github) prompts.push({ key: 'C', label: 'Source code', href: github, external: true });
+  if (resource) prompts.push({ key: 'V', label: resource.label, href: resource.href, external: true });
 
-    <Link href={`/arsenal/#${arsenalSlug}`} className="back-link">
-      <ArrowLeft size={16} aria-hidden="true" />
-      Back to arsenal
-    </Link>
+  return (
+    <div className="project-page">
+      <PageMeta title={title} description={description} path={path} image={image} />
 
-    <header className="project-page-header">
-      <p className="eyebrow">Inspect{timeframe ? ` // ${timeframe}` : ''}</p>
-      <h1 className="arsenal-name">{title}</h1>
+      <Plate crumb={`Arsenal / Inspect${timeframe ? ` / ${timeframe}` : ''}`} title={title} />
 
-      {accolades && (
-        <div className="mastery">
-          <Award size={22} aria-hidden="true" />
-          <div>
-            <span className="mastery-label">Mastery unlocked</span>
-            <span className="mastery-text">{accolades}</span>
-          </div>
+      <div className="frame project-frame">
+        <h2 className="frame-head"><D>Overview</D></h2>
+
+        <div className="inset arsenal-stage">
+          <Image src={image} alt={title} fill priority sizes="(max-width: 900px) 100vw, 960px" style={{ objectFit: 'cover' }} />
         </div>
-      )}
 
-      <ul className="chips">
-        {tech.map((item) => (
-          <li key={item} className="chip">{item}</li>
-        ))}
-      </ul>
+        <p className="arsenal-desc">{description}</p>
 
-      <div className="arsenal-actions">
-        {github && (
-          <a href={github} target="_blank" rel="noopener noreferrer" className="btn">
-            Source <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+        {accolades && (
+          <div className="mod mod-mastery">
+            <Hex size="sm" tone="orange">
+              <Award size={20} />
+            </Hex>
+            <div className="mod-panel">
+              <h3 className="mod-name"><D>Mastery</D></h3>
+              <p className="mod-detail">{accolades}</p>
+            </div>
+          </div>
         )}
-        {resource && (
-          <a href={resource.href} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-            {resource.label} <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        )}
+
+        <h2 className="frame-sub"><D>Loadout</D></h2>
+        <ul className="tags">
+          {tech.map((item) => (
+            <li key={item} className="tag">{item}</li>
+          ))}
+        </ul>
+
+        <article className="prose project-page-content">{children}</article>
       </div>
-    </header>
 
-    <div className="arsenal-stage project-page-image">
-      <Image src={image} alt={title} fill priority sizes="(max-width: 900px) 100vw, 900px" style={{ objectFit: 'cover' }} />
-      <span className="arsenal-stage-corner tl" aria-hidden="true" />
-      <span className="arsenal-stage-corner br" aria-hidden="true" />
+      <PromptBar prompts={prompts} />
     </div>
-
-    <p className="codex-summary">{description}</p>
-
-    <article className="prose project-page-content">{children}</article>
-  </div>
-);
+  );
+};
 
 export default ProjectLayout;

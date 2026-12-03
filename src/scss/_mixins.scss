@@ -6,26 +6,35 @@ $bp-mobile: 900px;
   }
 }
 
-// Condensed uppercase menu lettering.
-@mixin display($weight: 700, $spacing: 0.06em) {
-  font-family: var(--font-display), sans-serif;
+// Menu lettering: bold caps.
+@mixin caps($size: 1rem, $weight: 700) {
+  font-family: var(--font), sans-serif;
   font-weight: $weight;
-  text-transform: uppercase;
-  letter-spacing: $spacing;
-  line-height: 1.05;
-}
-
-@mixin mono($size: 0.75rem) {
-  font-family: var(--font-mono), monospace;
   font-size: $size;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
 }
 
-// Angled corners, like the in-game buttons.
-@mixin notch($size: 10px) {
-  clip-path: polygon(
-    $size 0, 100% 0, 100% calc(100% - #{$size}),
-    calc(100% - #{$size}) 100%, 0 100%, 0 $size
-  );
+// Parallelogram (tabs, prompts, rows): both sides lean right.
+@function lean($s) {
+  @return polygon($s 0, 100% 0, calc(100% - #{$s}) 100%, 0 100%);
+}
+
+// A clipped shape with a real outline: the element is filled with the border
+// colour, and ::before (inset by $bw, same shape) carries the fill.
+@mixin outlined($shape, $border, $fill, $bw: 2px) {
+  position: relative;
+  isolation: isolate;
+  clip-path: $shape;
+  background: $border;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: $bw;
+    z-index: -1;
+    clip-path: $shape;
+    background: $fill;
+  }
 }

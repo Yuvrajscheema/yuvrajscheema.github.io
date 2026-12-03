@@ -1,208 +1,117 @@
-// Arsenal tab: src/pages/arsenal.tsx (also reused by project write-ups)
+// Arsenal tab: src/pages/arsenal.tsx (stage/desc/mods reused by write-ups)
 @import '../mixins';
 
 .arsenal {
   display: grid;
-  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
-  gap: 1.75rem;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  gap: 1.5rem;
   align-items: start;
-
-  @include mobile {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  @include mobile { grid-template-columns: minmax(0, 1fr); }
 }
 
 .arsenal-list {
   position: sticky;
-  top: calc(var(--bar-height) + 1.5rem);
-  padding-left: 0;
-  padding-right: 0;
-
-  .panel-title {
-    margin-left: clamp(1.1rem, 2.2vw, 1.75rem);
-    margin-right: clamp(1.1rem, 2.2vw, 1.75rem);
-  }
+  top: calc(var(--bar-height) + 1rem);
 
   ul {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 6px;
   }
 
   @include mobile {
     position: relative;
     top: 0;
-    padding-bottom: 0.5rem;
-
     ul {
       flex-direction: row;
       overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      padding: 0 0.5rem 0.5rem;
+      padding-bottom: 4px;
     }
-    li {
-      flex: 0 0 auto;
-      scroll-snap-align: start;
-    }
-    .list-item {
-      border-left: 0;
-      border-bottom: 3px solid transparent;
-      &.is-selected { border-bottom-color: var(--accent); }
-    }
-    .list-item-sub { display: none; }
+    li { flex: 0 0 auto; }
+    .row-sub { display: none; }
   }
 }
 
-.arsenal-item-icon {
-  flex: none;
-  color: var(--text-faint);
-  .is-selected & {
-    color: var(--accent-hot);
-  }
-}
-
-.list-item-slot {
-  flex: none;
-}
-
-.arsenal-detail {
-  min-width: 0;
-}
-
-.arsenal-head {
+.arsenal-info {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 1.25rem;
-
-  .eyebrow {
-    flex-basis: 100%;
-  }
-  .tag {
-    margin-bottom: 0.6rem;
-  }
+  gap: 0.25rem 1.75rem;
+  margin-bottom: 1rem;
+  @include caps(1rem, 600);
 }
 
-.arsenal-name {
-  @include display(800, 0.03em);
-  font-size: clamp(2.4rem, 6vw, 4.6rem);
-  line-height: 0.95;
-  color: #fff;
-  text-shadow: 0 0 40px rgba(229, 52, 29, 0.25);
-}
-
-// The "weapon on display" frame
 .arsenal-stage {
-  position: relative;
   aspect-ratio: 16 / 8;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  background:
-    radial-gradient(ellipse at 50% 70%, rgba(229, 52, 29, 0.18), transparent 65%),
-    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
-    #0d0d0f;
-
-  // shade the bottom of photos so the frame reads as one piece
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, rgba(11, 11, 12, 0.6), transparent 40%);
-    pointer-events: none;
-  }
-
-  @include mobile {
-    aspect-ratio: 16 / 10;
-  }
-}
-
-.arsenal-stage-corner {
-  position: absolute;
-  z-index: 1;
-  width: 26px;
-  height: 26px;
-
-  &.tl {
-    top: 8px;
-    left: 8px;
-    border-top: 2px solid var(--accent);
-    border-left: 2px solid var(--accent);
-  }
-  &.br {
-    right: 8px;
-    bottom: 8px;
-    border-right: 2px solid var(--accent);
-    border-bottom: 2px solid var(--accent);
-  }
+  @include mobile { aspect-ratio: 16 / 10; }
 }
 
 .arsenal-schematic {
   position: absolute;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  color: var(--accent-hot);
-
-  svg {
-    filter: drop-shadow(0 0 18px var(--accent-glow));
-  }
-  span {
-    @include mono(0.72rem);
-    color: var(--text-faint);
-  }
+  display: grid;
+  place-items: center;
+  color: var(--white);
 }
 
 .arsenal-desc {
-  margin-top: 1.5rem;
-  font-size: 1.1rem;
-  line-height: 1.75;
-  color: var(--text-dim);
-  max-width: 70ch;
+  max-width: 72ch;
+  margin-top: 1.25rem;
+  font-size: 1.08rem;
+  line-height: 1.7;
 }
 
-.arsenal-mods-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 0.75rem;
+// Mods: hex socket + a panel with a striped header strip.
+.mods {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
 }
 
 .mod {
-  padding: 1rem;
-  background: var(--panel-raised);
-  border: 1px solid var(--line);
-  border-top: 2px solid var(--accent);
-  transition: border-color 0.15s ease, transform 0.15s ease;
-
-  &:hover {
-    border-color: var(--line-strong);
-    border-top-color: var(--accent-hot);
-    transform: translateY(-2px);
-  }
-
-  &-index {
-    @include mono(0.68rem);
-    color: var(--accent-hot);
-  }
-  &-name {
-    @include display(700, 0.05em);
-    font-size: 1.2rem;
-    margin: 0.3rem 0 0.4rem;
-  }
-  &-detail {
-    font-size: 0.92rem;
-    line-height: 1.55;
-    color: var(--text-dim);
-  }
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
 }
 
-.arsenal-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.75rem;
+.mod-num {
+  @include caps(1.2rem);
+  color: var(--lime);
+}
+
+.mod-panel {
+  @include outlined(
+    polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 14px 100%, 0 calc(100% - 14px)),
+    var(--olive-edge),
+    var(--stripe-dark)
+  );
+  flex: 1;
+  min-width: 0;
+}
+
+.mod-name {
+  @include caps(1rem);
+  padding: 0.35rem 1rem;
+  color: var(--lime);
+  background: var(--stripe-olive);
+  border-bottom: 2px solid var(--olive-edge);
+}
+
+.mod-detail {
+  padding: 0.6rem 1rem 0.8rem;
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+// Mastery reads like a completed challenge: orange.
+.mod-mastery {
+  margin-top: 1.25rem;
+  .mod-panel {
+    background: var(--orange-edge);
+    &::before { background: var(--stripe-brown); }
+  }
+  .mod-name {
+    color: var(--white);
+    background: var(--stripe-orange);
+    border-bottom-color: var(--orange-edge);
+  }
 }

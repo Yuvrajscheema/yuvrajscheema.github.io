@@ -1,197 +1,165 @@
-// Challenges tab: src/pages/challenges.tsx
+// Challenges tab: src/pages/challenges.tsx — the game's challenge cards.
 @import '../mixins';
 
 .challenges {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-.challenges-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px 260px;
   gap: 1.5rem;
+  align-items: start;
 
-  .panel-title {
-    border: 0;
-    padding: 0;
-    margin-bottom: 0.5rem;
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    &::after { display: none; }
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+    .chevrons { display: none; }
+    .challenges-total { order: -1; }
   }
-}
-
-.challenges-intro {
-  color: var(--text-dim);
 }
 
 .challenges-total {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.4rem;
-  min-width: min(280px, 100%);
-
-  &-num {
-    @include display(800, 0);
-    font-size: 3.6rem;
-    line-height: 0.9;
-    color: #fff;
-    small {
-      font-size: 1.6rem;
-      color: var(--text-faint);
-    }
-  }
-  .bar {
-    width: 100%;
-    flex: none;
-  }
-
-  @include mobile {
-    align-items: flex-start;
-  }
+  display: contents;
+  @media (max-width: 1100px) { display: block; }
 }
 
-.challenge-tier {
-  margin-top: 1.25rem;
-
-  .section-label {
-    font-size: 1.15rem;
-    color: var(--text);
-    .panel-count { order: 2; }
-  }
-}
-
-.challenge-tier-blurb {
-  color: var(--text-faint);
-  font-size: 0.92rem;
-  margin: -0.4rem 0 0.9rem;
-}
-
-.challenge-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.challenge {
+.cards {
   display: grid;
-  grid-template-columns: 64px 1fr minmax(180px, 240px);
-  align-items: center;
-  gap: 1.25rem;
-  padding: 1rem 1.25rem;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--line-strong);
-  transition: border-color 0.15s ease, background 0.15s ease;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 2.25rem 1.5rem;
+  padding-top: 2.25rem; // room for the badges that sit on the top edge
+}
 
-  &:hover {
-    border-color: var(--line-strong);
-    background: rgba(27, 27, 30, 0.92);
-  }
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2.4rem 1rem 1rem;
+  text-align: center;
+  border: 3px solid var(--lime);
+  border-radius: 16px;
+  background: var(--stripe-dark);
+  // the game draws this outline with a soft halo; kept faint
+  box-shadow: 0 0 10px rgba(216, 252, 24, 0.28);
 
   &.is-done {
-    border-left-color: var(--accent);
-    background: linear-gradient(90deg, rgba(229, 52, 29, 0.1), var(--panel) 50%);
-  }
-
-  &.is-mastery:not(.is-done) {
-    border-left-color: var(--gold);
-    .challenge-badge {
-      border-color: rgba(227, 177, 74, 0.6);
-      color: var(--gold);
-    }
-    .bar-fill {
-      background: linear-gradient(90deg, #b8862e, var(--gold));
-      box-shadow: 0 0 10px rgba(227, 177, 74, 0.4);
-    }
-  }
-
-  @include mobile {
-    grid-template-columns: 52px 1fr;
-    gap: 0.9rem;
+    border-color: var(--orange-edge);
+    background: var(--stripe-brown);
+    box-shadow: 0 0 10px rgba(248, 128, 32, 0.35);
+    .card-title, .card-kind { color: var(--orange-edge); }
   }
 }
 
-.challenge-badge {
-  @include mono(0.85rem);
-  @include notch(8px);
+.card-badge {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 6px;
+  background: var(--black);
+}
+
+.card-art {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  letter-spacing: 0;
+  height: 112px;
+  color: var(--white);
+  border-width: 3px;
+}
+
+.card-kind {
+  @include caps(1rem);
+  padding: 0.6rem 0 0.4rem;
+  border-bottom: 2px solid rgba(248, 216, 104, 0.4);
+}
+
+.card-title {
+  @include caps(1.12rem);
+  color: var(--lime);
+  margin: 0.9rem 0 0.6rem;
+}
+
+.card-desc {
+  font-size: 0.97rem;
+  line-height: 1.45;
+}
+
+.card-reward {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
   color: var(--text-dim);
-  border: 1px solid var(--line-strong);
-  background: rgba(255, 255, 255, 0.03);
-
-  .is-done & {
-    color: #fff;
-    background: var(--accent);
-    border-color: var(--accent);
-    box-shadow: 0 0 18px var(--accent-glow);
-  }
-
-  @include mobile {
-    width: 52px;
-    height: 52px;
-  }
 }
 
-.challenge-body {
-  min-width: 0;
+.card-progress {
+  margin-top: auto;
+  padding-top: 1rem;
 }
 
-.challenge-title {
-  @include display(700, 0.06em);
-  font-size: 1.3rem;
+// "COMPLETED" banner across the bottom of finished cards.
+.card-banner {
+  @include caps(1.25rem);
+  margin: auto -1rem -1rem;
+  padding: 0.5rem 0 0.4rem;
+  color: var(--orange-edge);
+  background: var(--stripe-orange);
+  color: var(--white);
+  border-top: 2px solid var(--orange-edge);
+  border-radius: 0 0 12px 12px;
 }
 
-.challenge-desc {
-  color: var(--text-dim);
-  font-size: 0.95rem;
-  margin: 0.15rem 0 0.6rem;
-}
-
-.challenge-progress {
+// Big olive chevrons pointing at the total, as between cards and reward.
+.chevrons {
+  position: sticky;
+  top: 40vh;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  max-width: 420px;
+  justify-content: center;
+  margin-top: 6rem;
+
+  span {
+    width: 34px;
+    height: 150px;
+    margin-left: -6px;
+    background: #2a3018;
+    clip-path: polygon(0 0, 45% 0, 100% 50%, 45% 100%, 0 100%, 55% 50%);
+  }
+  span:nth-child(2) { background: #363c1e; }
+  span:nth-child(3) { background: #424824; }
 }
 
-.challenge-count {
-  @include mono(0.75rem);
-  color: var(--text-dim);
-  letter-spacing: 0.04em;
-}
+.total-box {
+  @include outlined(
+    polygon(0 0, calc(100% - 50px) 0, calc(100% - 30px) 40px, 100% 40px, 100% 100%, 26px 100%, 0 calc(100% - 26px)),
+    var(--olive-edge),
+    var(--stripe-dark)
+  );
+  position: sticky;
+  top: calc(var(--bar-height) + 1rem);
+  margin-top: 3.5rem;
+  padding-bottom: 1.5rem;
+  text-align: center;
 
-.challenge-reward {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-left: 1.25rem;
-  border-left: 1px dashed var(--line-strong);
-  font-size: 0.9rem;
-  color: var(--text);
-
-  .is-done & .eyebrow { color: var(--ok); }
-
-  @include mobile {
-    grid-column: 1 / -1;
-    padding: 0.6rem 0 0;
-    border-left: 0;
-    border-top: 1px dashed var(--line-strong);
+  @media (max-width: 1100px) {
+    position: relative;
+    top: 0;
+    margin-top: 0;
+    max-width: 320px;
   }
 }
 
-// staggered row entrance
-.challenge {
-  animation: menuEnter 0.3s var(--ease) both;
-  @for $i from 1 through 12 {
-    &:nth-child(#{$i}) {
-      animation-delay: #{$i * 0.04}s;
-    }
-  }
+.total-head {
+  @include caps(1.3rem);
+  margin: 2px 2px 0;
+  padding: 0.55rem 1rem;
+  text-align: left;
+  color: var(--lime);
+  background: var(--stripe-olive);
+  clip-path: polygon(0 0, calc(100% - 48px) 0, calc(100% - 28px) 100%, 0 100%);
+}
+
+.total-icon {
+  display: block;
+  margin: 1.5rem auto 0.75rem;
+  color: var(--white);
+}
+
+.total-count {
+  @include caps(3rem);
+  color: var(--white);
+  b { color: var(--lime); }
 }

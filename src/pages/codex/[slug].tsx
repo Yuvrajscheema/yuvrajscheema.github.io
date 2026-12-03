@@ -24,7 +24,7 @@ const CodexEntryPage: MenuPage<Props> = ({ index, newSlugs, entry }) => (
   </>
 );
 
-CodexEntryPage.menu = { tab: 'codex', hints: [[['↑', '↓'], 'Browse']] };
+CodexEntryPage.menu = { tab: 'codex' };
 
 export const getStaticPaths: GetStaticPaths = async () => ({
   paths: getCodexIndex().map((e) => ({ params: { slug: e.slug } })),
