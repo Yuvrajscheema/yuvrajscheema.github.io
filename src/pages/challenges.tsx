@@ -48,7 +48,7 @@ const Challenges: MenuPage<{ codexCount: number }> = ({ codexCount }) => {
     <>
       <PageMeta
         title="Challenges"
-        description="Goals Yuvraj Cheema is working toward: from flying a from-scratch drone to long-term engineering milestones."
+        description="Goals Yuvraj Cheema is working toward, from flying a from-scratch racing drone to longer engineering milestones."
         path="/challenges/"
       />
 

@@ -14,8 +14,7 @@ The racing drone I'm building from scratch needs its own ESC: three phases, 25 k
 
 ## Why Rust
 
-I wanted to deepen my low-level systems programming with a language that enforces
-safe memory management. On a motor controller, a bad pointer isn't a crash report,
+I wanted the compiler to enforce memory safety in code that drives real current. On a motor controller, a bad pointer isn't a crash report,
 it's a shorted phase.
 
 ## Keeping the loop fast

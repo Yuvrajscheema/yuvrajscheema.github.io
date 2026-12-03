@@ -11,7 +11,7 @@ const ArdupilotCrazyflie: MenuPage = () => {
       arsenalSlug="ardupilot-crazyflie"
       path="/ardupilot_crazyflie/"
       title="ArduPilot Crazyflie"
-      description="A port of the ArduPilot flight stack to the Crazyflie 2.1 nano-drone, using an ESP32 serial bridge for wireless MAVLink — bringing a stable, open-source flight stack and its research ecosystem to palm-sized hardware."
+      description="ArduPilot ported to the Crazyflie 2.1 nano-drone, with an ESP32 bridge carrying MAVLink to the ground station."
       image="/projects/cf2.webp"
       tech={['C', 'C++', 'Python', 'UART']}
       github="https://github.com/Yuvrajscheema/crazyflie-arducopter-setup"
@@ -24,11 +24,11 @@ const ArdupilotCrazyflie: MenuPage = () => {
       <section>
         <h2>Overview</h2>
         <p>
-          The Crazyflie 2.1 is a palm-sized quadrotor used in research labs everywhere, but its
-          stock firmware keeps it walled off from the wider open-source autopilot ecosystem.
-          During my co-op at the University of Ottawa, I ported ArduPilot to it, giving a widely
-          used research platform a mature flight stack along with its tooling and its community
-          of packages.
+          The Crazyflie 2.1 is a palm-sized quadrotor that a lot of research labs use, but its
+          stock firmware doesn&apos;t run ArduPilot, so none of ArduPilot&apos;s tools or packages
+          work with it. During my co-op at the University of Ottawa I ported ArduPilot to it, so
+          a drone that fits in your hand can run a mature autopilot and everything built around
+          it.
         </p>
       </section>
 

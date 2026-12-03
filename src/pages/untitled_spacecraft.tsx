@@ -19,7 +19,7 @@ const UntitledSpacecraft: MenuPage = () => {
       arsenalSlug="untitled-spacecraft"
       path="/untitled_spacecraft/"
       title="Untitled Spacecraft"
-      description="An autonomous fire-rescue robot designed and built from scratch in six weeks for UBC Engineering Physics' annual robot competition, where it took first place against 15 teams."
+      description="A fully autonomous fire-rescue robot that four of us designed, machined, and programmed in six weeks for UBC Engineering Physics' robot summer. It took first place out of 15 teams."
       image="/projects/robot.webp"
       tech={['ESP32', 'FreeRTOS', 'C++', 'Rust', 'KiCad', 'Onshape', '3D printing']}
       github="https://github.com/enphx/firmware"
@@ -41,8 +41,8 @@ const UntitledSpacecraft: MenuPage = () => {
         </p>
         <p>
           Our strategy was to score the first two pets while moving, then grab the next five
-          while keeping four in the basket and one in the claw. This proved to be a working
-          strategy; we could consistently get six pets and sometimes seven. For competition
+          while keeping four in the basket and one in the claw. It worked. We could
+          consistently get six pets and sometimes seven. For competition
           we settled on the consistent six, since the seventh meant driving over the debris,
           and <em>Untitled Spacecraft</em> won first place out of 15 teams.
         </p>
@@ -227,8 +227,8 @@ const UntitledSpacecraft: MenuPage = () => {
           </figcaption>
         </figure>
         <p>
-          For tuning, our professor recommended potentiometers. I thought this was insane;
-          it lacked the precision and data collection I wanted. So on the ferry I wrote{' '}
+          For tuning, our professor recommended potentiometers. I thought this was insane.
+          It lacked the precision and data collection I wanted. So on the ferry I wrote{' '}
           <a
             href="https://github.com/Yuvrajscheema/wifiTuning"
             target="_blank"
@@ -292,7 +292,7 @@ const UntitledSpacecraft: MenuPage = () => {
         <p>
           <strong>The 1:58 AM run.</strong> The night before time trials we were chasing
           our first full scoring run, and the lab closed at 2:00 AM. At 1:35 the claw
-          servos died; the small servos we were using were prone to failure. Taiga and Ari
+          servos died. The small servos we were using were prone to failure. Taiga and Ari
           put the claw back together, and two attempts later we completed our first
           successful run at 1:58 AM.
         </p>

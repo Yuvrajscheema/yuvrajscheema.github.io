@@ -46,7 +46,7 @@ export const arsenal: ArsenalEntry[] = [
     icon: 'robot',
     image: '/projects/robot.webp',
     description:
-      'An autonomous fire-rescue robot designed and built from scratch in six weeks for UBC Engineering Physics\' annual "robot summer" competition, where it took first place against 15 teams.',
+      'A fully autonomous fire-rescue robot that four of us designed, machined, and programmed in six weeks for robot summer. It took first place out of 15 teams. I wrote the firmware and the control loops.',
     status: 'Operational',
     year: '2025',
     tech: ['ESP32', 'ESP-IDF 5', 'FreeRTOS', 'C++', 'Rust', 'DMA', 'I2C', 'KiCad', 'Onshape', '3D printing'],
@@ -75,7 +75,7 @@ export const arsenal: ArsenalEntry[] = [
     icon: 'drone',
     image: '/projects/cf2.webp',
     description:
-      'A port of the ArduPilot flight stack to the Crazyflie 2.1 nano-drone, using an ESP32 serial bridge for wireless MAVLink. It brings a stable, open-source flight stack — and its huge ecosystem of research tooling — to palm-sized hardware.',
+      'ArduPilot ported to the Crazyflie 2.1 nano-drone during my research co-op at uOttawa, with an ESP32 bridge carrying MAVLink to the ground station. It lets a drone that fits in your hand run a mature autopilot and use its research tools.',
     status: 'Operational',
     year: '2025',
     tech: ['C', 'C++', 'Python', 'UART', 'MAVLink'],
@@ -102,7 +102,7 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Racing drone + custom ESC',
     icon: 'cpu',
     description:
-      'An ongoing quest to build a racing drone entirely from scratch, starting with a custom three-phase ESC (25 kHz, 20 A) driving a BLDC motor toward 13,000 rpm. It runs sensorless field-oriented control in Rust on an ARM Cortex-M33.',
+      'A racing drone I am building from scratch, starting with the part most people buy: the ESC. Mine is a three-phase board at 25 kHz and 20 A, driving a BLDC motor toward 13,000 rpm with sensorless field-oriented control in Rust on an ARM Cortex-M33.',
     status: 'In development',
     year: '2026',
     tech: ['Rust', 'ARM Cortex-M33', 'RP2350 PIO', 'DMA', 'KiCad'],
@@ -128,7 +128,7 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Simulated autonomous driver',
     icon: 'brain',
     description:
-      'A Python and ROS codebase built for the ENPH 353 simulated robot competition, combining YOLO object detection, CNNs, and imitation learning to drive the course autonomously.',
+      'A Python and ROS codebase that drives a simulated competition course on its own, using YOLO object detection, CNNs, and imitation learning. Built for ENPH 353.',
     status: 'Operational',
     year: '2025',
     tech: ['Python', 'ROS', 'YOLO', 'CNN'],
@@ -146,7 +146,7 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Wireless PID tuning tool',
     icon: 'gauge',
     description:
-      'A Wi-Fi tuning tool for any control system: adjust PID gains from a browser and watch target against actual response live, with no reflashing. Written on a ferry instead of tuning by potentiometer, open-sourced to the class, and within a week nearly every team in robot summer was using it.',
+      'Our professor suggested tuning PID loops with potentiometers. I wanted exact numbers and a record of what changed, so I wrote this on a ferry. The ESP32 serves a page where you set the gains and watch target against actual response live, with no reflashing. I open-sourced it to the class, and a week later nearly every team was using it.',
     status: 'Operational',
     year: '2025',
     tech: ['C++', 'ESP32', 'HTML', 'JS', 'WebSockets'],
@@ -158,7 +158,7 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Competition robot',
     icon: 'trophy',
     description:
-      "Two years as lead programmer of my high school's robotics team, building a competition robot with ML-based object detection.",
+      'Two years as lead programmer for my high school robotics team. The robot used ML-based object detection and placed 4th at the Canadian Pacific Regional.',
     status: 'Operational',
     year: '2022–2023',
     tech: ['Java', 'ML'],
@@ -170,7 +170,7 @@ export const arsenal: ArsenalEntry[] = [
     name: 'Neovim Configuration',
     type: 'Editor setup',
     icon: 'terminal',
-    description: 'My custom Neovim configuration, tailored for developing in C, C++, Python, and Rust.',
+    description: 'My Neovim setup for C, C++, Python, and Rust. I keep tuning it until editing has no friction.',
     status: 'Operational',
     year: 'Ongoing',
     tech: ['Lua', 'Vimscript'],
@@ -181,7 +181,7 @@ export const arsenal: ArsenalEntry[] = [
     name: 'Dotfiles',
     type: 'Arch Linux desktop',
     icon: 'layers',
-    description: 'My minimalist Arch Linux setup, built around Hyprland and Quickshell.',
+    description: 'My Arch Linux desktop, built on Hyprland and Quickshell. Most of the work goes into how it feels to use: quick, consistent, and out of the way.',
     status: 'Operational',
     year: 'Ongoing',
     tech: ['QML', 'Bash'],
@@ -193,7 +193,7 @@ export const arsenal: ArsenalEntry[] = [
     type: 'Knowledge base',
     icon: 'book',
     description:
-      "The Obsidian vault of notes I've kept throughout Engineering Physics — everything from circuits to control theory.",
+      "The Obsidian vault I've kept through Engineering Physics, from circuits to control theory.",
     status: 'Operational',
     year: 'Ongoing',
     tech: ['LaTeX', 'Markdown'],

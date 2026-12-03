@@ -3,24 +3,26 @@
 export const profile = {
   name: 'Yuvraj Cheema',
   callsign: 'YC',
-  title: 'Embedded Systems & Robotics',
+  title: 'Robots, drones and embedded systems',
   classLine: 'Engineering Physics // UBC // Class of 2029',
   degree: 'Engineering Physics, minor in Mathematics, UBC, class of 2029',
   portrait: '/etc/profilePicture.webp',
   resume: 'https://codeberg.org/Yuvraj/Resume/src/branch/main/resume.pdf',
   bio: [
-    `I'm an Engineering Physics student at UBC (Class of 2029, minor in Mathematics). The work I've found most rewarding
-    has always been the projects where I had to build the whole system myself: the firmware, the
-    control loops, the FPGA logic, the Linux board support, and the circuit boards underneath them.
-    As an embedded systems co-op at Reach Technologies that meant reverse-engineering an
-    undocumented marine radar protocol, laying out a rigid-flex PCB, and bringing up sensor boards
-    from the VHDL down to the oscilloscope.`,
-    `Outside of work, I'm building a racing drone from scratch: a custom three-phase ESC running
-    sensorless field-oriented control, written in Rust on an ARM Cortex-M33. I chose Rust because
-    I wanted to deepen my low-level systems programming with a language that enforces safe memory
-    management. When I'm not on that, I'm writing dashboard firmware for UBC Thunderbikes' electric
-    motorcycle or refining my Arch Linux and Neovim setup. The theme across all of it is the same:
-    real-time systems that stay reliable, deterministic, and fast under real-world constraints.`,
+    `I'm an Engineering Physics student at UBC, graduating in 2029 with a minor in Mathematics. I
+    like building the whole system myself: the circuit board, the logic in the FPGA, the firmware,
+    the control loops, and the tools on the desktop that talk to it. What I care about is that it
+    does its one job well. It should be accurate, deterministic, and fast, and it should feel good
+    to use.`,
+    `At Reach Technologies I reverse-engineered an undocumented marine radar protocol, laid out a
+    rigid-flex IMU board, and brought those boards up from the VHDL down to the oscilloscope. On my
+    own time I'm building a racing drone from scratch, starting with an ESC that runs sensorless
+    field-oriented control in Rust on an ARM Cortex-M33. I picked Rust because I wanted the compiler
+    to enforce memory safety in code where a bad pointer can short a phase. I also write the
+    dashboard firmware for UBC Thunderbikes' electric motorcycle.`,
+    `I'm not interested in new things for their own sake. I would rather take something and make it
+    precise, quick, and free of friction. It's the same reason I keep tuning my Arch Linux and
+    Neovim setup.`,
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/Yuvrajscheema' },

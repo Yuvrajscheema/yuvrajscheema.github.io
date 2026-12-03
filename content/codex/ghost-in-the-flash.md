@@ -29,4 +29,4 @@ crashes stopped, and we took first place.
 ## What I check now
 
 - Read the pin table for strapping and flash pins before the first schematic, not after.
-- Keep the stack traces. One crash is noise; thirty is a pattern.
+- Keep the stack traces. One crash is noise. Thirty is a pattern.

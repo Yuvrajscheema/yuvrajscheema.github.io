@@ -62,7 +62,7 @@ const Profile: MenuPage = () => {
     <>
       <PageMeta
         title="Embedded Systems & Robotics"
-        description="Yuvraj Cheema — Engineering Physics student at UBC building robots, drones, and embedded systems. Projects and experience in firmware, control systems, and PCB design."
+        description="Yuvraj Cheema, Engineering Physics student at UBC. I build robots, drones, and embedded systems, from the circuit board up to the control loops."
         path="/"
         image={profile.portrait}
       />
