@@ -1,0 +1,31 @@
+$bp-mobile: 900px;
+
+@mixin mobile {
+  @media (max-width: $bp-mobile) {
+    @content;
+  }
+}
+
+// Condensed uppercase menu lettering.
+@mixin display($weight: 700, $spacing: 0.06em) {
+  font-family: var(--font-display), sans-serif;
+  font-weight: $weight;
+  text-transform: uppercase;
+  letter-spacing: $spacing;
+  line-height: 1.05;
+}
+
+@mixin mono($size: 0.75rem) {
+  font-family: var(--font-mono), monospace;
+  font-size: $size;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+// Angled corners, like the in-game buttons.
+@mixin notch($size: 10px) {
+  clip-path: polygon(
+    $size 0, 100% 0, 100% calc(100% - #{$size}),
+    calc(100% - #{$size}) 100%, 0 100%, 0 $size
+  );
+}

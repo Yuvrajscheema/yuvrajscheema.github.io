@@ -2,19 +2,22 @@ import Image from 'next/image';
 
 import CadViewer from '@/components/CadViewer';
 import ProjectLayout from '@/components/ProjectLayout';
+import type { MenuPage } from './_app';
 
 /**
  * Project page: /untitled_spacecraft
  *
  * This file is the canonical template for project pages. To add a new project
- * page, copy this file to src/pages/<slug>.tsx, update the ProjectLayout props,
- * and write the content sections. Then point the matching entry in
- * `projectsData` (src/sections/Projects.tsx) at `pagePath: '/<slug>'` and add
- * the URL to public/sitemap.xml.
+ * page, copy this file to src/pages/<slug>.tsx, update the ProjectLayout props
+ * (arsenalSlug = the entry's slug in src/data/arsenal.ts), keep the `.menu`
+ * line at the bottom, and write the content sections. Then set
+ * `pagePath: '/<slug>/'` on the matching entry in src/data/arsenal.ts.
  */
-function UntitledSpacecraft() {
+const UntitledSpacecraft: MenuPage = () => {
   return (
     <ProjectLayout
+      arsenalSlug="untitled-spacecraft"
+      path="/untitled_spacecraft/"
       title="Untitled Spacecraft"
       description="An autonomous fire-rescue robot designed and built from scratch in six weeks for UBC Engineering Physics' annual robot competition, where it took first place against 15 teams."
       image="/projects/robot.webp"
@@ -310,6 +313,8 @@ function UntitledSpacecraft() {
       </section>
     </ProjectLayout>
   );
-}
+};
+
+UntitledSpacecraft.menu = { tab: 'arsenal' };
 
 export default UntitledSpacecraft;

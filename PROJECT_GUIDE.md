@@ -1,149 +1,135 @@
 # Portfolio Website — Project Guide
 
-A portfolio site for Yuvraj Cheema, built with **Next.js 14 (Pages Router)** and deployed as a **fully static export** to **GitHub Pages** at [yuvrajscheema.github.io](https://yuvrajscheema.github.io).
+A portfolio site for Yuvraj Cheema, built with **Next.js 14 (Pages Router)** and deployed as a **fully static export** to **GitHub Pages** at [yuvrajscheema.github.io](https://yuvrajscheema.github.io). It is styled as a **game pause menu** (inspired by the inventory screens in Doom Eternal): a tab bar across the top, list-and-detail panels underneath.
 
-**This guide is the primary documentation for anyone (human or AI agent) working on this codebase. Read the Hard Rules (§2) before changing anything.** For common changes, jump straight to the Recipes (§7) — each one is a self-contained, copy-paste set of steps. Last major revision: July 2026.
+**This guide is the primary documentation for anyone (human or AI agent) working on this codebase. Read the Hard Rules (§2) before changing anything.** For common changes, jump straight to the Recipes (§7). Last major revision: December 2026.
 
 ---
 
 ## 1. What this project is, in plain words
 
-- It is a **one-page personal website** (plus a few project write-up pages) that shows who Yuvraj is, where he has worked, and what he has built.
-- There is **no database, no CMS, no server**. All text and data live directly in the source files as strings and arrays. Changing content means editing a file and re-deploying.
-- `npm run build` turns the source into plain HTML/CSS/JS files in the `out/` folder. GitHub Pages simply serves those files. That is the entire production system.
+- A personal website made of four "menu tabs" plus project write-up pages:
+  - **Profile** (`/`): bio, work history ("Service Record"), skills ("Upgrades").
+  - **Arsenal** (`/arsenal/`): every project, listed like a weapon select screen.
+  - **Codex** (`/codex/`): the blog. One Markdown file per entry.
+  - **Challenges** (`/challenges/`): goals with progress bars.
+- There is **no database, no CMS, no server**. Content lives in `src/data/*.ts` (arrays) and `content/codex/*.md` (blog posts). Changing content means editing a file and re-deploying.
+- `npm run build` turns everything into plain HTML/CSS/JS in `out/`. GitHub Pages serves those files. That is the entire production system.
 
 ## 2. Hard Rules (violating these breaks the site in non-obvious ways)
 
-1. **This is a static export. There is no server.** Never add to `next.config.js` or the code: `headers()`, `redirects()`, `rewrites()`, API routes (`src/pages/api/`), middleware, `getServerSideProps`, or Next.js image optimization. They silently do nothing (or break the build) under `output: 'export'`.
-2. **Tailwind is NOT installed.** Class strings like `text-lg hover:scale-105 bg-gray-900` do nothing here — they are inert text. All styling is SCSS partials in `src/scss/` using the CSS variables from `globals.css`. (This bit the project once already: cards shipped with dozens of Tailwind classes that never rendered.)
-3. **Images are served exactly as committed.** Nothing compresses them for you. Before adding any image to `public/`, compress it to **under 200 KB** (see Recipe 7.7).
-4. **Branch layout:** the source code lives on `master`. `npm run deploy` force-pushes the *built output* to the `main` branch, which GitHub Pages serves. **Never merge `main` into `master`, never edit files on `main`.** `main` is a build artifact.
-5. **Never gate the whole app on client-side state.** No `if (!mounted) return null` in `_app.tsx`, no "show content after a timer". During the build there is no browser, so such guards export **empty HTML** — the deployed site becomes a blank page for search engines and slow connections. This exact bug shipped once.
-6. **Secrets cannot be hidden.** Any `NEXT_PUBLIC_*` env var or API key ends up readable in the public JS bundle. Do not add API keys to this project.
-7. **When you add a page, update `public/sitemap.xml` and this guide.**
+1. **This is a static export. There is no server.** Never add `headers()`, `redirects()`, `rewrites()`, API routes (`src/pages/api/`), middleware, `getServerSideProps`, or Next.js image optimization. `getStaticProps` / `getStaticPaths` are fine — they run at build time.
+2. **Tailwind is NOT installed.** Utility class strings do nothing. All styling is SCSS in `src/scss/` using the CSS variables from `globals.css`.
+3. **Images are served exactly as committed.** Compress every image in `public/` to **under 200 KB** (Recipe 7.7).
+4. **Branch layout:** source lives on `master`. `npm run deploy` force-pushes the *built output* to `main`, which GitHub Pages serves. **Never merge `main` into `master`, never edit files on `main`.**
+5. **Never hide content until JavaScript runs.** No `if (!mounted) return null`, no timers, and no Framer Motion `initial={{ opacity: 0 }}` on page content — Framer writes that initial style into the exported HTML, so the page is invisible until JS loads (this happened during the redesign). Use the CSS entrance animations (`menuEnter` in `_chrome.scss`) or `AnimatePresence initial={false}`.
+6. **Secrets cannot be hidden.** Anything in the JS bundle is public. Do not add API keys.
+7. **`src/lib/codex.ts` uses `fs`.** Import it only from `getStaticProps`/`getStaticPaths`. Client components import types from `src/lib/codexTypes.ts`.
+8. **When you add a page, update this guide.** (The sitemap regenerates itself on build.)
 
 ## 3. Commands
 
 | Command | What it does |
 |---|---|
-| `npm install` | Install dependencies (needed once, and after dependency changes) |
-| `npm run dev` | Dev server at http://localhost:3000 with hot reload — use while editing |
-| `npm run build` | Static export to `out/` (also type-checks and lints; this is the "does it work" gate) |
-| `npm run deploy` | Runs build, then force-pushes `out/` to the `main` branch → site goes live |
+| `npm install` | Install dependencies |
+| `npm run dev` | Dev server at http://localhost:3000 with hot reload |
+| `npm run build` | Regenerate sitemap, then static export to `out/` (also type-checks and lints) |
+| `npm run deploy` | Build, then force-push `out/` to the `main` branch → site goes live |
 | `npm run lint` | ESLint only |
 | `python3 -m http.server 8080 -d out` | Preview the built site exactly as GitHub Pages serves it |
 
-There is no test suite. §8 explains how to verify changes.
-
 ## 4. Codebase map
 
-Every file you might touch, with what it is for:
-
 ```
-next.config.js                  Build config (static export, trailingSlash). Rarely touched — see Hard Rule 1.
-package.json                    Scripts + dependencies.
-public/                         Files copied to the site root verbatim.
-  favicon.svg                   Browser tab icon.
-  manifest.json                 PWA metadata (name, colors). Plain JSON — no trailing commas!
-  robots.txt / sitemap.xml      SEO. Add new pages to sitemap.xml.
-  etc/profilePicture.webp       About-section portrait (37 KB).
-  projects/*.webp               Featured-project card images (< 200 KB each).
-  projects/robot/*.webp         Figures for the Untitled Spacecraft write-up (< 200 KB each).
-  models/*.glb                  Draco-compressed 3D models for the CAD viewer (Recipe 7.8).
-  draco/                        Self-hosted Draco decoder used by the CAD viewer. Copied from
-                                node_modules/three/examples/jsm/libs/draco/gltf/ — re-copy only
-                                if the three.js version (via @google/model-viewer) changes.
-src/pages/                      One file = one page (Next.js Pages Router).
-  _app.tsx                      Wraps every page: global styles, fonts, desktop-only animated cursor.
-  _document.tsx                 HTML shell: <html lang>, theme-color meta, manifest link.
-  index.tsx                     THE landing page. Assembles all sections; holds SEO meta + JSON-LD.
-  untitled_spacecraft.tsx       Project write-up page — CANONICAL TEMPLATE for new project pages.
-  ardupilot_crazyflie.tsx       Project write-up page.
-src/sections/                   The landing page's building blocks, top to bottom:
-  Navbar.tsx                    Fixed nav. sectionLinks array + Resume button URL live here.
-  Hero.tsx                      "Hello, I'm Yuvraj" headline, intro blurb, floating background keywords.
-  About.tsx                     aboutText paragraph + portrait photo.
-  Experience.tsx                experiences array → tabbed work-history cards.
-  Projects.tsx                  projectsData array → big featured-project cards.
-  OtherProjects.tsx             Renders the small card grid (data comes from src/utils/OtherProjectsProp.js).
-  Footer.tsx                    "View on GitHub" link.
-src/components/                 Reusable pieces:
-  Button.tsx                    Standard link-button (variants: primary/secondary/outline/ghost).
-  Button3D.tsx                  Fancier button used on featured project cards.
-  ProjectLayout.tsx             Shared layout for project write-up pages (header, image, typography).
-  CadViewer.tsx                 Click-to-load interactive 3D model viewer (Recipe 7.8).
-  Email.tsx / SocialIcons.tsx   Fixed side widgets (email address, GitHub/LinkedIn icons).
-  FloatingButton.tsx            Scroll-to-top arrow.
-src/utils/
-  OtherProjectsProp.js          Data array for the small project grid.
-src/types/
-  model-viewer.d.ts             JSX typing for the <model-viewer> element used by CadViewer.
-src/scss/                       ALL styling. One partial per section/component.
-  globals.css                   THEME: every color as a CSS variable (§6). Global element styles.
-  _variables.scss               Font-size variables (--tsm ... --tgiant).
-  index.scss                    Imports everything below via the two _index.scss barrel files.
-  components/_*.scss            One file per component (e.g. _button.scss styles Button.tsx).
-  sections/_*.scss              One file per section (e.g. _hero.scss styles Hero.tsx).
-PROJECT_GUIDE.md                This file. Keep it current.
+content/codex/                  BLOG POSTS. One .md file per Codex entry (Recipe 7.3).
+  _template.md                  Copy this to start a post (files starting with _ are ignored).
+src/data/                       ALL OTHER CONTENT, as typed arrays:
+  profile.ts                    Bio, links, résumé URL, skill trees, work experience.
+  arsenal.ts                    Projects (Arsenal tab). Order = list order = slot number.
+  challenges.ts                 Goals (Challenges tab) and their tiers.
+src/pages/                      One file = one URL.
+  _app.tsx                      Fonts, global styles; wraps pages that set `.menu` in MenuChrome.
+  _document.tsx                 HTML shell (lang, theme-color, manifest).
+  index.tsx                     Profile tab (also holds JSON-LD + site verification meta).
+  arsenal.tsx                   Arsenal tab.
+  challenges.tsx                Challenges tab.
+  codex/index.tsx               Codex home.
+  codex/[slug].tsx              One page per content/codex/*.md, generated at build.
+  untitled_spacecraft.tsx       Project write-up — CANONICAL TEMPLATE for new write-ups.
+  ardupilot_crazyflie.tsx       Project write-up.
+src/components/
+  menu/MenuChrome.tsx           Tab bar, backdrop, key-hint footer, Q/E tab switching. MENU_TABS lives here.
+  menu/PageMeta.tsx             <title>, description, canonical, Open Graph — every page uses it.
+  menu/CodexScreen.tsx          Codex two-pane layout (list + entry), shared by both codex pages.
+  menu/useListKeys.ts           ↑/↓ (W/S), Enter and 1–9 keyboard navigation for menu lists.
+  menu/icons.tsx                Arsenal icon names → lucide-react icons.
+  ProjectLayout.tsx             Layout for project write-ups ("inspect" screen).
+  CadViewer.tsx                 Click-to-load 3D model viewer (Recipe 7.8).
+src/lib/
+  codex.ts                      Build-time Markdown loader (gray-matter + marked). Server only.
+  codexTypes.ts                 Codex types, safe for client code.
+src/scss/
+  globals.css                   THEME: every colour as a CSS variable (§6). Reset + base elements.
+  index.scss                    Imports every partial below. A new partial must be added here.
+  _mixins.scss                  `mobile`, `display`, `mono`, `notch` mixins (+ 900px breakpoint).
+  _chrome.scss                  .menu-* (tab bar, footer, backdrop, keycaps).
+  _ui.scss                      Shared pieces: .panel, .list-item, .btn, .chip, .tag, .bar, .mastery...
+  _prose.scss                   Long-form text: Codex entries and write-ups (.prose, figures).
+  screens/_<name>.scss          One per screen: profile, arsenal, codex, challenges, project-page, cad-viewer.
+scripts/generate-sitemap.mjs    Writes public/sitemap.xml from src/pages + content/codex. Runs on build.
+public/                         Served verbatim: images (projects/, etc/), models/, draco/, favicon, manifest.
 ```
-
-**Naming convention that makes styles findable:** the SCSS partial for `src/sections/Hero.tsx` is `src/scss/sections/_hero.scss`, for `Button.tsx` it is `src/scss/components/_button.scss`, and so on. A className in a TSX file is defined in its matching partial.
 
 ## 5. How the site works
 
-### 5.1 Rendering (the mental model)
+### 5.1 Rendering
 
-1. At **build time**, Next.js runs every page component once and writes the resulting HTML into `out/` — `out/index.html`, `out/untitled_spacecraft/index.html`, etc. (`trailingSlash: true` makes each page a folder with an `index.html`, which is what GitHub Pages expects for `/slug/` URLs).
-2. In the **browser**, that HTML shows instantly; then React "hydrates" it and the Framer Motion animations play.
-3. `Navbar` and `Hero` are bundled with the page (visible immediately); the sections below the fold (`About`, `Experience`, `Projects`, …) are `next/dynamic` imports, so they arrive as separate JS chunks. **They are still pre-rendered into the HTML** — dynamic import only splits the JS.
+1. At **build time** Next.js renders every page to HTML in `out/` (`trailingSlash: true` → `out/<slug>/index.html`). Codex pages are produced by `getStaticPaths` from the Markdown files.
+2. In the **browser** the HTML shows immediately; React hydrates and the keyboard controls/animations start.
 
-### 5.2 Navigation
+### 5.2 The menu chrome
 
-The landing page's nav uses hash anchors: `/#about`, `/#experience`, `/#work` — these scroll to the section with the matching `id=` attribute. Project pages are real separate pages linked with `next/link`.
+A page joins the menu by setting a static property: `MyPage.menu = { tab: 'arsenal', hints: [[['↑','↓'], 'Select']] }` (type `MenuPage` from `_app.tsx`). `_app.tsx` wraps it in `MenuChrome`, which stays mounted across navigations, so the tab underline animates between tabs. `hints` are the keycap prompts shown bottom-right. Pages without `.menu` render bare.
 
-### 5.3 Animations (the patterns used everywhere)
+### 5.3 Keyboard controls
 
-- **Reveal on scroll:** `<motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={...}>` — copy this from any existing section.
-- **Reveal on mount:** `initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}`.
-- **Scroll-linked movement** (Hero parallax): `useScroll()` + `useTransform()` motion values. Never `useState` + a scroll event listener — that re-renders React on every scrolled pixel.
-- Randomized values used during render (e.g. keyword positions in `Hero.tsx`) must be wrapped in `useMemo` so they don't re-roll on every render.
+- **Q / E** — previous / next tab (MenuChrome).
+- **↑ / ↓ or W / S** — move through the current list (`useListKeys`): service record, arsenal, codex.
+- **1–9** — jump to an Arsenal slot. **Enter** — open the selected project's write-up (or source).
+- Keys are ignored while typing in a field or when Cmd/Ctrl/Alt is held.
 
-### 5.4 Deployment pipeline
+### 5.4 Deep links
+
+`/arsenal/#<slug>` selects that project (the `slug` field in `arsenal.ts`); selecting a project updates the hash. Write-up back-links use this to return to the right entry.
+
+### 5.5 Deployment
 
 ```
 npm run deploy
   └─ predeploy → npm run build
+       └─ node scripts/generate-sitemap.mjs
        └─ next build              # static export to out/
-       └─ touch out/.nojekyll     # stops GitHub Pages running Jekyll
-  └─ gh-pages -d out --dotfiles -b main    # force-pushes out/ to the `main` branch
+       └─ touch out/.nojekyll
+  └─ gh-pages -d out --dotfiles -b main
 ```
 
-GitHub Pages serves the `main` branch. Deploys go live within a minute or two. Committing to `master` does **not** change the live site — only `npm run deploy` does.
+## 6. Theme reference
 
-## 6. Theme reference — Everforest (hard/dark variant)
+All colours are CSS variables in `src/scss/globals.css`:
 
-All colors are CSS custom properties in `src/scss/globals.css`, mapped from the [Everforest palette](https://github.com/sainnhe/everforest/blob/master/palette.md). The **hard** background variant was **deliberately chosen** for a darker feel close to the site's original `#121212` — do not "correct" backgrounds to Everforest's medium values.
+| Variable | Value | Role |
+|---|---|---|
+| `--bg` | `#0b0b0c` | Page background |
+| `--panel` / `--panel-solid` | translucent `#111113` / `#141416` | Panels |
+| `--panel-raised` | `#1b1b1e` | Boxes inside panels (mods, cards, skill trees) |
+| `--line` / `--line-strong` | `#2a2a2e` / `#44444a` | Borders, keycaps |
+| `--text` / `--text-dim` / `--text-faint` | `#ece8e2` / `#a8a39c` / `#6f6b66` | Text levels |
+| `--accent` | `#e5341d` | Hellfire red: selection, primary buttons, brackets |
+| `--accent-hot` | `#ff6b2c` | Orange: eyebrows, links, icons |
+| `--gold` | `#e3b14a` | Mastery / long-term goals |
+| `--ok` / `--warn` | `#7fc35a` / `#f0a028` | Operational / in development |
 
-| CSS variable | Everforest (hard) | Hex | Role |
-|---|---|---|---|
-| `--background-color` | bg_dim | `#1e2326` | Page background |
-| `--navy` | bg0 | `#272e33` | Elevated dark surfaces (project card inner, badges) |
-| `--surface-color` | bg1 | `#2e383c` | Raised surfaces |
-| `--light-navy` | bg1 | `#2e383c` | Card backgrounds |
-| `--surface-color-light` | bg2 | `#374145` | Lighter surfaces |
-| `--lightest-navy` | bg3 | `#414b50` | Borders, divider lines |
-| `--dark-slate` | bg4 | `#495156` | Scrollbar thumb |
-| `--slate` / `--light-slate` | grey1 / grey2 | `#859289` / `#9da9a0` | Secondary text |
-| `--lightest-slate` | fg | `#d3c6aa` | Primary text |
-| `--theme-color` | green | `#a7c080` | **Primary accent** |
-| `--theme-color-secondary` | aqua | `#83c092` | Secondary accent |
-| `--theme-color-error` | red | `#e67e80` | Error/red accent |
-
-Rules of thumb:
-
-- **In SCSS, always write `var(--theme-color)` etc., never raw hex.** The only sanctioned raw hexes are the per-tab accents in `Experience.tsx` — keep those within the Everforest palette (green `#a7c080`, aqua `#83c092`, red `#e67e80`, purple `#d699b6`, yellow `#dbbc7f`, orange `#e69875`, blue `#7fbbb3`).
-- Translucent accents: green `rgba(167, 192, 128, α)`, aqua `rgba(131, 192, 146, α)`.
-- **To change the whole site's palette:** edit the variable values in `globals.css`, then grep `src/` for any raw hex (`grep -rniE '#[0-9a-f]{6}' src/ --include='*.tsx'`) and update stragglers (`Experience.tsx` colors, `_app.tsx` cursor `color="167, 192, 128"` RGB, `_document.tsx` theme-color meta, `public/manifest.json`).
+Fonts are set in `_app.tsx`: `--font-display` (Barlow Condensed, all headings and menu text, uppercase), `--font-body` (Barlow), `--font-mono` (Share Tech Mono, small labels). The `display` and `mono` mixins in `_mixins.scss` apply them.
 
 ## 7. Recipes — exact steps for common changes
 
@@ -153,107 +139,38 @@ Rules of thumb:
 
 | To change... | Edit... |
 |---|---|
-| Hero headline / intro sentence | `src/sections/Hero.tsx` — the JSX near the bottom (`Hello, I'm`, `Yuvraj Cheema.`, the `hero-text` paragraph) |
-| Floating background words in Hero | `keywords` array at the top of `src/sections/Hero.tsx` |
-| About paragraph | `aboutText` string at the top of `src/sections/About.tsx` |
-| Email address | `src/components/Email.tsx` (shown on screen) — appears once as `href="mailto:..."` and once as text |
-| GitHub / LinkedIn links | `socialLinks` array in `src/components/SocialIcons.tsx` |
-| Resume link | `link=` prop of the Resume `Button` in `src/sections/Navbar.tsx` |
-| Browser-tab title / SEO description | `<Head>` block in `src/pages/index.tsx` |
+| Bio, links, résumé URL, "callsign" | `profile` in `src/data/profile.ts` |
+| Skills (Upgrades panel) | `skillTrees` in `src/data/profile.ts` |
+| Tab names / order | `MENU_TABS` in `src/components/menu/MenuChrome.tsx` |
+| A page's browser title / description | the `<PageMeta>` at the top of that page |
 
-### 7.2 Add or edit a featured project card (the big cards)
+### 7.2 Add or edit a project (Arsenal)
 
-Open `src/sections/Projects.tsx` and add an object to the `projectsData` array:
+Add an object to `arsenal` in `src/data/arsenal.ts` — the TypeScript interface above it documents every field. Required: `slug`, `name`, `type`, `icon`, `description`, `status`, `year`, `tech`. Optional: `image` (shown in the display frame; without one a schematic icon is shown), `mods` (2–3 key subsystems), `mastery` (an award), `pagePath`, `source`, `external`. Position in the array = slot number. To add an icon name, extend `ArsenalIcon` and map it in `src/components/menu/icons.tsx`.
 
-```ts
-{
-  image: '/projects/my-project.webp',   // file must exist in public/projects/, < 200 KB (Recipe 7.7)
-  projectName: 'My Project',
-  projectDescription: 'One or two sentences describing what it is and why it matters.',
-  projectTech: ['Rust', 'KiCad', 'C++'],
-  pagePath: '/my_project',              // internal write-up page — create it with Recipe 7.3
-  github: 'https://github.com/you/repo',
-  featured: true,                       // true = shows the "Top Project" star badge
-  timeframe: '2026',
-  accolades: 'Optional award/result line',   // omit the key entirely if there is none
-},
-```
+### 7.3 Write a Codex (blog) entry
 
-Notes:
-- The card image, the project title, and the "View Project" button all link to `pagePath`. The GitHub button links to `github`.
-- Cards automatically alternate image-left / image-right based on their position in the array.
-- The order of the array is the order on the page.
+1. Copy `content/codex/_template.md` to `content/codex/<slug>.md`. The filename becomes `/codex/<slug>/`.
+2. Fill in the frontmatter: `title`, `category` (entries are grouped by it), `date` (YYYY-MM-DD; entries from the last 30 days get a **New** badge), `summary`, optional `image`.
+3. Write Markdown below. Put images in `public/codex/` (Recipe 7.7) and reference them as `/codex/file.webp`.
+4. Build. The page, the list, the sitemap, and the "Open the Codex" challenge counter all update automatically.
 
-### 7.3 Add a project write-up page (e.g. yuvrajscheema.github.io/my_project/)
+To hide a draft, rename it to start with `_`.
 
-1. **Copy the template:** duplicate `src/pages/untitled_spacecraft.tsx` to `src/pages/my_project.tsx`. The filename becomes the URL (`my_project.tsx` → `/my_project/`). Use lowercase and underscores.
-2. **Edit the props** passed to `<ProjectLayout>`:
-   - `title` — project name (also becomes the browser-tab title)
-   - `description` — 1–2 sentences (also the SEO meta description)
-   - `image` — hero image path under `public/`
-   - `tech` — array of technology names
-   - `github` — repo URL (optional)
-   - `resource` — optional extra link, e.g. `{ label: 'Demo video', href: 'https://...' }`
-   - `timeframe`, `accolades` — optional
-3. **Write the content** as children — plain `<section>` blocks with `<h2>`, `<p>`, `<ul>`, `<code>`; they are styled automatically by `_project-page.scss`:
-   ```tsx
-   <section>
-     <h2>The Goal</h2>
-     <p>...</p>
-   </section>
-   <section>
-     <h2>How it works</h2>
-     <p>...</p>
-   </section>
-   ```
-4. **Link it:** set `pagePath: '/my_project'` on the matching card in `projectsData` (Recipe 7.2).
-5. **Sitemap:** add a `<url>` block for `https://yuvrajscheema.github.io/my_project/` to `public/sitemap.xml` (copy an existing block, update `<loc>` and `<lastmod>`).
+### 7.4 Add or update a goal (Challenges)
 
-### 7.4 Add a small project card (the grid of six)
-
-Add an entry to the array in `src/utils/OtherProjectsProp.js`:
-
-```js
-{
-  id: 7,                                   // any unique number
-  name: 'Project Name',
-  description: 'Short description.',
-  language: ['Rust', 'Python'],            // first 3 shown; extras collapse to "+N more"
-  html_url: 'https://github.com/you/repo', // the GitHub icon link
-  homepage: 'https://docs-or-demo-url',    // the external-link icon; set to null to hide it
-},
-```
-
-⚠️ Only the **first 6** entries render — `repositories.slice(0, 6)` in `src/sections/OtherProjects.tsx`. Reorder the array to choose which six, or change the slice.
+Edit `challenges` in `src/data/challenges.ts`. `tier` is `active`, `mastery` or `completed`; a goal counts as done when `progress >= target` (use `target: 1` for yes/no goals). `progress: 'codex'` counts Codex entries automatically. To finish a goal, set `progress` to `target`, move it to `tier: 'completed'` and add `completed: '<date>'`.
 
 ### 7.5 Add a work experience entry
 
-Add to the `experiences` array in `src/sections/Experience.tsx`:
+Add to `experiences` in `src/data/profile.ts`, **most recent first** (index 0 is selected on load and shown as "Current deployment").
 
-```ts
-{
-  name: 'Company Name',            // the tab label
-  role: 'Your Title',
-  url: 'https://company.com',
-  start: 'January 2026',
-  end: 'Present',
-  color: '#a7c080',                // pick an Everforest accent (see §6)
-  icon: 'C',                       // one letter, shown in the colored badge
-  shortDescription: [
-    'Achievement bullet one.',
-    'Achievement bullet two.',
-  ],
-},
-```
+### 7.6 Add a project write-up page
 
-Put the most recent role **first** — index 0 is the tab selected on load.
-
-### 7.6 Add a whole new landing-page section
-
-1. Create `src/sections/MySection.tsx`. Copy the skeleton of `Experience.tsx`: a `motion.div` with a unique `id="my-section"`, a `<div className="title"><h2>Heading</h2></div>`, and `whileInView` reveal animation.
-2. Create `src/scss/sections/_my-section.scss` for its styles, and register it by adding `@import './my-section';` to `src/scss/sections/_index.scss`. (Styles will silently not load if you skip the import.)
-3. In `src/pages/index.tsx`, add a dynamic import next to the others and place `<MySection />` inside `<main>` where it should appear.
-4. Add `{ name: 'My Section', link: '/#my-section' }` to `sectionLinks` in `src/sections/Navbar.tsx`. The `link` hash must equal the section's `id`.
+1. Copy `src/pages/untitled_spacecraft.tsx` to `src/pages/<slug>.tsx`; rename the component and its `.menu` line.
+2. Set the `ProjectLayout` props: `arsenalSlug` (the project's `slug` in arsenal.ts), `path: '/<slug>/'`, title, description, image, tech, links.
+3. Write `<section>`s with `<h2>` headings inside it (styled by `.prose`).
+4. Set `pagePath: '/<slug>/'` on the project in `src/data/arsenal.ts`.
 
 ### 7.7 Add or replace an image
 
@@ -293,14 +210,13 @@ The Untitled Spacecraft page shows a spinnable CAD model via `src/components/Cad
 
 ⚠️ Never import `@google/model-viewer` at the top of a module — it must stay inside CadViewer's click handler or it lands in the page bundle.
 
-### 7.9 Change a theme color
+### 7.9 Change a theme colour
 
-- One accent everywhere: change the variable's value in `src/scss/globals.css` (§6 table tells you which variable does what).
-- Whole palette: follow the "To change the whole site's palette" steps at the end of §6.
+Change the variable in `src/scss/globals.css` (§6). Also update `theme-color` in `_document.tsx` and `public/manifest.json` if you change `--bg`.
 
 ### 7.10 Add figures (images with captions) to a project page
 
-Inside a `<section>` of a project page, use a `<figure>` — styles come from `_project-page.scss`:
+Inside a `<section>` of a project page, use a `<figure>` — styles come from `src/scss/_prose.scss`:
 
 ```tsx
 <figure>                {/* full-width image */}
@@ -316,40 +232,47 @@ Two figures side-by-side on desktop: wrap them in `<div className="figure-grid">
 
 ```bash
 npm run build                        # must finish with "✓ Generating static pages" and no errors
-grep -c "Yuvraj" out/index.html      # must print a number > 0 (guards Hard Rule 5 — empty export)
+grep -c "Yuvraj" out/index.html      # must print a number > 0 (guards Hard Rule 5)
 python3 -m http.server 8080 -d out   # then open http://localhost:8080 and click through
 ```
 
-Manual checks while clicking through:
-- Homepage renders with content immediately (no long blank screen).
-- Each featured project's "View Project" opens its `/slug/` page; the back-link returns home.
-- Nav links scroll to the right sections; the site looks right at a phone-sized window width.
-- No errors in the browser dev-tools console.
-
-Then commit to `master`. To publish: `npm run deploy`.
+Manual checks:
+- Every tab renders with content immediately; Q/E switch tabs; ↑/↓ move through lists.
+- Arsenal: each project with a write-up opens it with Enter / Inspect; the back-link returns to the same project.
+- Codex: every entry opens; ↑/↓ move between entries.
+- At a phone-sized width (≤ 390 px) nothing scrolls sideways and the tab bar fits.
+- No errors in the browser console.
 
 ## 9. Troubleshooting
 
 | Symptom | Likely cause → fix |
 |---|---|
-| Build fails with a TypeScript error | The error message names the file and line — fix the type or typo there. Every `projectsData`/`experiences` entry must have the same shape as its neighbors. |
-| New styles don't apply | The new SCSS partial isn't registered — add `@import './name';` to the `_index.scss` in the same folder. Also check: is the className in the TSX exactly the selector in the SCSS? |
-| Utility-looking classes do nothing | They're Tailwind classes — Tailwind isn't installed (Hard Rule 2). Write SCSS instead. |
-| New page 404s locally / on Pages | Filename must be lowercase `src/pages/<slug>.tsx`; rebuild; URL needs the trailing slash form `/slug/`. |
-| Image doesn't show | Path must start with `/` and match a real file under `public/` (case-sensitive). |
-| Deployed site didn't update | You committed but didn't deploy — run `npm run deploy`. Then hard-refresh (Cmd+Shift+R); Pages can take ~2 min. |
-| Deployed page is blank / view-source shows no text | Hard Rule 5 was violated — someone added a client-side mount/timer gate around the page. Remove it. |
-| `npm run deploy` fails to push | Check `git remote -v` and that you're authenticated to GitHub; the `gh-pages` package pushes over the same remote. |
-| Anchor link scrolls to wrong place | The `link: '/#xyz'` in Navbar must exactly match the section's `id="xyz"`. |
+| Build fails with a TypeScript error | The message names the file and line. Data entries must match the interface above their array. |
+| Build fails: `content/codex/x.md: missing frontmatter "date"` | Add the missing field to that post's frontmatter. |
+| `Comments inside children section of tag` lint error | A literal `//` in JSX text — write it as `{'//'}`. |
+| New styles don't apply | The partial isn't imported in `src/scss/index.scss`, or the className doesn't match. |
+| A style is ignored only on mobile | A later rule with equal specificity overrides the media query; raise specificity or move the rule after it (see the Q/E keycap rule at the end of `_chrome.scss`). |
+| Page is blank until JS loads | Hard Rule 5 — remove Framer `initial` opacity from page content. |
+| `Module not found: fs` in the browser bundle | Hard Rule 7 — a client component imported `src/lib/codex.ts`. |
+| New page 404s | Filename must be lowercase; URL uses the trailing-slash form `/slug/`. |
+| Deployed site didn't update | Commit isn't deploy — run `npm run deploy`, then hard-refresh. |
 
 ## 10. Known quirks
 
-- lucide-react's `Github` icon shows a deprecation warning at type-check. Harmless; it's used in several files — replace everywhere at once or leave it.
-- The `experiences` / `projectsData` arrays live inside their section components deliberately: one file to edit per content type.
-- A `.section-loader` CSS spinner appears briefly while below-the-fold JS chunks load on slow connections — that's expected.
-- `next.config.js` intentionally contains almost nothing — see Hard Rule 1 before adding options.
+- lucide-react's `Github` icon is deprecated; this codebase no longer uses it.
+- The sitemap's `lastmod` for static pages is the build date.
+- `next.config.js` intentionally contains almost nothing — see Hard Rule 1.
 
 ## 11. Changelog
+
+### December 2026 — Game-menu redesign (branch `doom-eternal-overhaul`)
+
+- Replaced the single scrolling page + Everforest theme with a full-screen game-menu UI: tab bar (Profile / Arsenal / Codex / Challenges, cycled with Q/E), dark red-lit theme, Barlow Condensed / Barlow / Share Tech Mono fonts.
+- New pages: `/arsenal/` (all projects as a weapon list; merged the old featured cards and the "other projects" grid), `/codex/` + `/codex/<slug>/` (Markdown blog), `/challenges/` (goals with progress bars).
+- Content moved out of components into `src/data/` (profile, arsenal, challenges) and `content/codex/` (Markdown).
+- `public/sitemap.xml` is now generated by `scripts/generate-sitemap.mjs` during `npm run build`.
+- Removed: `src/sections/*`, Button/Button3D/Email/SocialIcons/FloatingButton, `src/utils/OtherProjectsProp.js`, all old SCSS, `react-animated-cursor`. Added: `gray-matter`, `marked`.
+- Entrance animations are CSS (not Framer `initial` styles) so exported HTML is visible before JS loads.
 
 ### July 18, 2026 — Untitled Spacecraft expansion
 

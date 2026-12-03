@@ -1,0 +1,153 @@
+// Long-form text: Codex entries (rendered Markdown) and project write-ups.
+@import './mixins';
+
+.prose {
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  line-height: 1.75;
+
+  > * + * {
+    margin-top: 1.1rem;
+  }
+
+  h2 {
+    @include display(800, 0.07em);
+    font-size: 1.65rem;
+    color: var(--text);
+    margin-top: 2.5rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  h3 {
+    @include display(700, 0.06em);
+    font-size: 1.3rem;
+    color: var(--text);
+    margin-top: 2rem;
+  }
+
+  strong {
+    color: var(--text);
+  }
+
+  a {
+    color: var(--accent-hot);
+    border-bottom: 1px solid rgba(255, 107, 44, 0.35);
+    &:hover {
+      color: #fff;
+      border-color: #fff;
+    }
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4rem;
+    li + li {
+      margin-top: 0.4rem;
+    }
+  }
+  ul {
+    list-style: none;
+    padding-left: 1.2rem;
+    li {
+      position: relative;
+      &::before {
+        content: '';
+        position: absolute;
+        left: -1.1rem;
+        top: 0.7em;
+        width: 6px;
+        height: 6px;
+        background: var(--accent);
+        transform: rotate(45deg);
+      }
+    }
+  }
+  ol li::marker {
+    @include mono(0.85rem);
+    color: var(--accent-hot);
+  }
+
+  code {
+    font-family: var(--font-mono), monospace;
+    font-size: 0.9em;
+    color: var(--text);
+    background: var(--panel-raised);
+    border: 1px solid var(--line);
+    padding: 0.1rem 0.35rem;
+  }
+
+  pre {
+    padding: 1rem 1.2rem;
+    overflow-x: auto;
+    background: #08080a;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    line-height: 1.55;
+
+    code {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 0.88rem;
+    }
+  }
+
+  blockquote {
+    padding: 0.8rem 1.1rem;
+    color: var(--text-dim);
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent-hot);
+    font-size: 0.95rem;
+    p { margin: 0; }
+  }
+
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--line);
+    margin: 2rem 0;
+  }
+
+  img {
+    display: block;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+
+  figure {
+    margin: 2rem 0;
+
+    img {
+      width: 100%;
+    }
+    // Small diagrams shown at their natural size instead of stretched
+    &.figure-narrow img {
+      width: auto;
+      max-width: 100%;
+      margin: 0 auto;
+      border: 0;
+    }
+    figcaption {
+      @include mono(0.72rem);
+      margin-top: 0.75rem;
+      color: var(--text-faint);
+      text-align: center;
+      text-transform: none;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  .figure-grid {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+    margin: 2rem 0;
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+    }
+    figure {
+      margin: 0;
+    }
+  }
+}

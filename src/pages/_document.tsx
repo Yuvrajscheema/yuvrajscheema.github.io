@@ -4,7 +4,7 @@ export default function Document() {
   return (
     <Html lang="en">
       <Head>
-        <meta name="theme-color" content="#1e2326" />
+        <meta name="theme-color" content="#0b0b0c" />
         <link rel="manifest" href="/manifest.json" />
       </Head>
       <body>

@@ -1,0 +1,116 @@
+// Challenges tab content (src/pages/challenges.tsx): goals, shown like the
+// in-game challenge list. DRAFTED FROM THE PORTFOLIO — edit freely.
+//
+// A goal is complete when `progress >= target`. Use target 1 for yes/no goals.
+// `progress: 'codex'` counts published Codex entries automatically.
+
+export type ChallengeTier = 'active' | 'mastery' | 'completed';
+
+export interface Challenge {
+  title: string;
+  description: string;
+  tier: ChallengeTier;
+  progress: number | 'codex';
+  target: number;
+  /** What finishing it unlocks — flavour text in the reward slot. */
+  reward: string;
+  /** Optional date the goal was completed, e.g. 'Aug 2025'. */
+  completed?: string;
+}
+
+export const challengeTiers: { id: ChallengeTier; name: string; blurb: string }[] = [
+  { id: 'active', name: 'Active', blurb: 'What I am working toward right now.' },
+  { id: 'mastery', name: 'Mastery', blurb: 'Long-term goals that take years, not weeks.' },
+  { id: 'completed', name: 'Completed', blurb: 'Challenges already cleared.' },
+];
+
+export const challenges: Challenge[] = [
+  // ── Active ───────────────────────────────────────────────
+  {
+    title: 'Spin it sensorless',
+    description: 'Run a brushless motor closed-loop with sensorless FOC on my own ESC board, in Rust.',
+    tier: 'active',
+    progress: 2,
+    target: 4,
+    reward: 'Unlocks: four ESCs for the drone',
+  },
+  {
+    title: 'Fly what I built',
+    description: 'Take the from-scratch racing drone (frame, ESC, firmware) through its first stable flight.',
+    tier: 'active',
+    progress: 0,
+    target: 1,
+    reward: 'Unlocks: Drone From Scratch → Operational',
+  },
+  {
+    title: 'Dashboard on the road',
+    description: "Ship the Thunderbikes dashboard firmware on the bike for a full competition season.",
+    tier: 'active',
+    progress: 1,
+    target: 2,
+    reward: 'Unlocks: 12% CPU dashboard in the wild',
+  },
+  {
+    title: 'Open the Codex',
+    description: 'Publish ten Codex entries: build logs, debugging stories, and notes worth sharing.',
+    tier: 'active',
+    progress: 'codex',
+    target: 10,
+    reward: 'Unlocks: a searchable archive of what I learned',
+  },
+
+  // ── Mastery ──────────────────────────────────────────────
+  {
+    title: 'Full-stack hardware',
+    description: 'Design, fabricate, and write the firmware for a board that ends up in a shipped product.',
+    tier: 'mastery',
+    progress: 0,
+    target: 1,
+    reward: 'Mastery: board-to-product',
+  },
+  {
+    title: 'Graduate Engineering Physics',
+    description: 'Finish the UBC Engineering Physics degree, Class of 2029.',
+    tier: 'mastery',
+    progress: 2,
+    target: 5,
+    reward: 'Mastery: BASc, Engineering Physics',
+  },
+  {
+    title: 'Upstream contribution',
+    description: 'Land a merged change in an open-source flight stack or embedded Rust crate.',
+    tier: 'mastery',
+    progress: 0,
+    target: 1,
+    reward: 'Mastery: name in the commit log',
+  },
+
+  // ── Completed ────────────────────────────────────────────
+  {
+    title: 'Win robot summer',
+    description: 'Take first place in the UBC ENPH 253 autonomous robot competition.',
+    tier: 'completed',
+    progress: 1,
+    target: 1,
+    reward: 'Untitled Spacecraft, 1st of 15 teams',
+    completed: '2025',
+  },
+  {
+    title: 'Port a flight stack',
+    description: 'Get ArduPilot flying on the Crazyflie 2.1 with wireless MAVLink.',
+    tier: 'completed',
+    progress: 1,
+    target: 1,
+    reward: 'ArduPilot Crazyflie + setup guide',
+    completed: '2025',
+  },
+  {
+    title: 'Four engineering roles',
+    description: 'Work real engineering roles across research, student teams, and industry.',
+    tier: 'completed',
+    progress: 4,
+    target: 4,
+    reward: 'CFAR, Thunderbikes, uOttawa, Reach',
+    completed: '2026',
+  },
+];

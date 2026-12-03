@@ -1,30 +1,23 @@
 import '@/scss/globals.css';
 import '@/scss/index.scss';
+import { MotionConfig } from 'framer-motion';
+import type { NextPage } from 'next';
 import type { AppProps } from 'next/app';
-import dynamic from 'next/dynamic';
-import { Fira_Code, Raleway } from 'next/font/google';
+import { Barlow, Barlow_Condensed, Share_Tech_Mono } from 'next/font/google';
 import Head from 'next/head';
-import { FC, useEffect, useState } from 'react';
+import MenuChrome, { type MenuConfig } from '@/components/menu/MenuChrome';
 
-// Fonts — Raleway is a variable font (all weights); Fira Code is only used for
-// small mono labels, so load just the weights the stylesheets reference.
-const raleway = Raleway({ subsets: ['latin'] });
-const firaCode = Fira_Code({ subsets: ['latin'], weight: ['400', '500'] });
+// Display: tall condensed caps for menu headings. Body: Barlow. Labels: mono.
+const display = Barlow_Condensed({ subsets: ['latin'], weight: ['500', '600', '700', '800'] });
+const body = Barlow({ subsets: ['latin'], weight: ['400', '500', '600'] });
+const mono = Share_Tech_Mono({ subsets: ['latin'], weight: '400' });
 
-// Client-only; never pre-rendered, so it cannot cause hydration mismatches.
-const AnimatedCursor = dynamic(() => import('react-animated-cursor'), { ssr: false });
+/** Pages opt into the menu chrome with a static `menu` property. */
+export type MenuPage<P = object> = NextPage<P> & { menu?: MenuConfig };
 
-const App: FC<AppProps> = ({ Component, pageProps }) => {
-  // Start as "mobile" so the custom cursor never flashes on touch devices;
-  // flips to desktop after the first client-side measurement.
-  const [isMobile, setIsMobile] = useState(true);
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth <= 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
+export default function App({ Component, pageProps }: AppProps) {
+  const { menu } = Component as MenuPage;
+  const page = <Component {...pageProps} />;
 
   return (
     <>
@@ -34,37 +27,15 @@ const App: FC<AppProps> = ({ Component, pageProps }) => {
 
       <style jsx global>{`
         :root {
-          --raleway: ${raleway.style.fontFamily};
-          --fira-code: ${firaCode.style.fontFamily};
+          --font-display: ${display.style.fontFamily};
+          --font-body: ${body.style.fontFamily};
+          --font-mono: ${mono.style.fontFamily};
         }
       `}</style>
 
-      <Component {...pageProps} />
-
-        {!isMobile && (
-          <AnimatedCursor
-            innerSize={8}
-            outerSize={35}
-            color="167, 192, 128"
-            outerAlpha={0.2}
-            innerScale={1}
-            outerScale={1.7}
-            trailingSpeed={5}
-            showSystemCursor={false}
-            outerStyle={{ mixBlendMode: 'difference' }}
-            clickables={[
-              'a',
-              'button',
-              'input',
-              '.link',
-              '.hover-this',
-              '.timeline-item',
-              '.md-btn',
-            ]}
-          />
-        )}
+      <MotionConfig reducedMotion="user">
+        {menu ? <MenuChrome config={menu}>{page}</MenuChrome> : page}
+      </MotionConfig>
     </>
   );
-};
-
-export default App;
+}

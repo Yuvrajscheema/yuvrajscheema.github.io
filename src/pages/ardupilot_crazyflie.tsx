@@ -1,12 +1,15 @@
 import ProjectLayout from '@/components/ProjectLayout';
+import type { MenuPage } from './_app';
 
 /**
  * Project page: /ardupilot_crazyflie
  * See src/pages/untitled_spacecraft.tsx for the template documentation.
  */
-function ArdupilotCrazyflie() {
+const ArdupilotCrazyflie: MenuPage = () => {
   return (
     <ProjectLayout
+      arsenalSlug="ardupilot-crazyflie"
+      path="/ardupilot_crazyflie/"
       title="ArduPilot Crazyflie"
       description="A port of the ArduPilot flight stack to the Crazyflie 2.1 nano-drone, using an ESP32 serial bridge for wireless MAVLink — bringing a stable, open-source flight stack and its research ecosystem to palm-sized hardware."
       image="/projects/cf2.webp"
@@ -48,6 +51,8 @@ function ArdupilotCrazyflie() {
       </section>
     </ProjectLayout>
   );
-}
+};
+
+ArdupilotCrazyflie.menu = { tab: 'arsenal' };
 
 export default ArdupilotCrazyflie;

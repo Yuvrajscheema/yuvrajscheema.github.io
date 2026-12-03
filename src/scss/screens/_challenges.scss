@@ -1,0 +1,197 @@
+// Challenges tab: src/pages/challenges.tsx
+@import '../mixins';
+
+.challenges {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.challenges-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+
+  .panel-title {
+    border: 0;
+    padding: 0;
+    margin-bottom: 0.5rem;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    &::after { display: none; }
+  }
+}
+
+.challenges-intro {
+  color: var(--text-dim);
+}
+
+.challenges-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  min-width: min(280px, 100%);
+
+  &-num {
+    @include display(800, 0);
+    font-size: 3.6rem;
+    line-height: 0.9;
+    color: #fff;
+    small {
+      font-size: 1.6rem;
+      color: var(--text-faint);
+    }
+  }
+  .bar {
+    width: 100%;
+    flex: none;
+  }
+
+  @include mobile {
+    align-items: flex-start;
+  }
+}
+
+.challenge-tier {
+  margin-top: 1.25rem;
+
+  .section-label {
+    font-size: 1.15rem;
+    color: var(--text);
+    .panel-count { order: 2; }
+  }
+}
+
+.challenge-tier-blurb {
+  color: var(--text-faint);
+  font-size: 0.92rem;
+  margin: -0.4rem 0 0.9rem;
+}
+
+.challenge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.challenge {
+  display: grid;
+  grid-template-columns: 64px 1fr minmax(180px, 240px);
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--line-strong);
+  transition: border-color 0.15s ease, background 0.15s ease;
+
+  &:hover {
+    border-color: var(--line-strong);
+    background: rgba(27, 27, 30, 0.92);
+  }
+
+  &.is-done {
+    border-left-color: var(--accent);
+    background: linear-gradient(90deg, rgba(229, 52, 29, 0.1), var(--panel) 50%);
+  }
+
+  &.is-mastery:not(.is-done) {
+    border-left-color: var(--gold);
+    .challenge-badge {
+      border-color: rgba(227, 177, 74, 0.6);
+      color: var(--gold);
+    }
+    .bar-fill {
+      background: linear-gradient(90deg, #b8862e, var(--gold));
+      box-shadow: 0 0 10px rgba(227, 177, 74, 0.4);
+    }
+  }
+
+  @include mobile {
+    grid-template-columns: 52px 1fr;
+    gap: 0.9rem;
+  }
+}
+
+.challenge-badge {
+  @include mono(0.85rem);
+  @include notch(8px);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  letter-spacing: 0;
+  color: var(--text-dim);
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.03);
+
+  .is-done & {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 18px var(--accent-glow);
+  }
+
+  @include mobile {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+.challenge-body {
+  min-width: 0;
+}
+
+.challenge-title {
+  @include display(700, 0.06em);
+  font-size: 1.3rem;
+}
+
+.challenge-desc {
+  color: var(--text-dim);
+  font-size: 0.95rem;
+  margin: 0.15rem 0 0.6rem;
+}
+
+.challenge-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 420px;
+}
+
+.challenge-count {
+  @include mono(0.75rem);
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.challenge-reward {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-left: 1.25rem;
+  border-left: 1px dashed var(--line-strong);
+  font-size: 0.9rem;
+  color: var(--text);
+
+  .is-done & .eyebrow { color: var(--ok); }
+
+  @include mobile {
+    grid-column: 1 / -1;
+    padding: 0.6rem 0 0;
+    border-left: 0;
+    border-top: 1px dashed var(--line-strong);
+  }
+}
+
+// staggered row entrance
+.challenge {
+  animation: menuEnter 0.3s var(--ease) both;
+  @for $i from 1 through 12 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{$i * 0.04}s;
+    }
+  }
+}
