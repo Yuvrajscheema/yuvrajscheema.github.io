@@ -27,10 +27,12 @@ const PromptBar: FC<{ prompts: Prompt[] }> = ({ prompts }) => {
       const p = prompts.find((x) => eventKey(x.key) === e.key.toLowerCase());
       if (!p) return;
       // Enter on a focused link or ordinary button keeps its normal behaviour.
-      // Menu rows (role="tab" buttons, e.g. an Arsenal entry you just clicked)
-      // are different: there Enter means "confirm the selection", like in game.
+      // Menu selectors (role="tab" or aria-pressed buttons, e.g. an Arsenal
+      // slot or rune tile you just clicked) are different: there Enter means
+      // "confirm the selection", like in game.
       const el = e.target as HTMLElement | null;
-      const isMenuRow = el?.tagName === 'BUTTON' && el.getAttribute('role') === 'tab';
+      const isMenuRow =
+        el?.tagName === 'BUTTON' && (el.getAttribute('role') === 'tab' || el.hasAttribute('aria-pressed'));
       if (e.key === 'Enter' && el && !isMenuRow && (el.tagName === 'A' || el.tagName === 'BUTTON')) return;
       e.preventDefault();
       if (p.href.startsWith('/')) router.push(p.href);

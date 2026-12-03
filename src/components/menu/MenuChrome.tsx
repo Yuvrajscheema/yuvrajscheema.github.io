@@ -73,6 +73,12 @@ const MenuChrome: FC<{ config: MenuConfig; children: ReactNode }> = ({ config, c
                       href={tab.href}
                       className={`tab${isActive ? ' is-active' : ''}`}
                       aria-current={isActive ? 'page' : undefined}
+                      // A mouse click would leave focus on this link, and Enter
+                      // would then re-open the tab instead of reaching the
+                      // page's prompts. Keyboard (Tab + Enter) keeps focus.
+                      onClick={(e) => {
+                        if (e.detail > 0) e.currentTarget.blur();
+                      }}
                     >
                       <D>{tab.label}</D>
                     </Link>
