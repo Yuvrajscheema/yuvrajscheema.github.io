@@ -9,7 +9,7 @@ A portfolio site for Yuvraj Cheema, built with **Next.js 14 (Pages Router)** and
 ## 1. What this project is, in plain words
 
 - A personal website made of six "menu tabs" plus project write-up pages:
-  - **Profile** (`/`): bio and work history ("Service Record").
+  - **Profile** (`/`), as the in-game map: the Untitled Spacecraft model in 3D, recoloured like the map (`MapStage.tsx`; loads by itself on desktop, on tap on phones; C centres, +/- zoom), with the objective (name, portrait in the diamond), a service-record track (one group per role, red cell = ongoing) and an "Items found" honeycomb of links. Bio ("Dossier") and work history ("Service Record") follow below.
   - **Arsenal** (`/arsenal/`): every project, as the weapon screen: a strip of slots (A/D), then name, briefing, mods, and a preview.
   - **Suit** (`/suit/`): skills, as the sentinel-crystal screen: a routing panel, gold upgrade cards, and the crystal wheel (`CrystalWheel.tsx`).
   - **Runes** (`/runes/`): achievements as leaning icon tiles; three are "equipped" at the top, the catalog lists all.
@@ -145,7 +145,7 @@ All colours are CSS variables in `src/scss/globals.css`:
 
 **Font:** Chakra Petch only (set in `_app.tsx` as `--font`): bold caps for menu text, medium sentence case for reading.
 
-**Reference screenshots** of the real Runes, Suit (sentinel crystals), Arsenal, Codex and Challenges screens were supplied by the owner and each tab copies its layout; keep to them when changing a screen. Screen titles (`Plate`) appear only where the game has them: Codex and Challenges (and Profile, which has no game equivalent).
+**Reference screenshots** of the real Map, Runes, Suit (sentinel crystals), Arsenal, Codex and Challenges screens were supplied by the owner and each tab copies its layout; keep to them when changing a screen. Screen titles (`Plate`) appear only where the game has them: Codex and Challenges. Profile follows the Map screen.
 
 **Shapes** (all in `_mixins.scss` / `_ui.scss`): the `outlined($shape, $border, $fill)` mixin draws a clip-path shape with a real outline; `lean()` is the parallelogram used by tabs, prompts, tags and buttons. Building blocks: `.tab`, `.plate` (arrow-shaped title), `.frame` + `.frame-head` (chamfered panel with striped title strip), `.row` (selectable list button), `.hex` (`Hex.tsx`), `.mod` (hex + panel row), `.card` (challenge card), `.inset` (black picture box with lime rounded outline), `.prompt` (`[KEY] ACTION`), `.strip-head` (small lime label on a leaning band: EQUIPPED, CATALOG, MODS). Screen-specific pieces live in `screens/_<tab>.scss`.
 

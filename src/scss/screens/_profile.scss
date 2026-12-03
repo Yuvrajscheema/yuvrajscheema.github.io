@@ -1,45 +1,255 @@
 // Profile tab: src/pages/index.tsx
 @import '../mixins';
 
-.profile {
-  display: grid;
-  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: start;
+// ── Map: the overview above the fold (after the in-game map screen) ──
+// The 3D stage fills the area; the objective, service track and items
+// float over it. On phones the overlays stack around a shorter stage.
+.map {
+  position: relative;
+  height: calc(100vh - var(--bar-height) - 7.5rem);
+  min-height: 520px;
+  margin: 0 calc(-1 * clamp(0.5rem, 3vw, 2.5rem)) 2rem;
 
-  @include mobile { grid-template-columns: minmax(0, 1fr); }
-}
-
-.profile-card {
-  position: sticky;
-  top: calc(var(--bar-height) + 1rem);
-  @include mobile { position: relative; top: 0; }
-}
-
-.profile-portrait {
-  aspect-ratio: 4 / 5;
-  @include mobile { max-width: 300px; }
-}
-
-.profile-stats {
-  margin-top: 1.25rem;
-
-  div {
+  @include mobile {
+    height: auto;
+    min-height: 0;
+    margin: 0 0 1.5rem;
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.5rem 0;
-    border-bottom: 2px solid #1f2410;
+    flex-direction: column;
+    gap: 1.25rem;
   }
-  dt {
-    @include caps(0.85rem, 600);
-    color: var(--text-dim);
+}
+
+.map-stage {
+  position: absolute;
+  inset: 0;
+
+  model-viewer {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    --progress-bar-color: var(--lime);
+    --progress-bar-height: 3px;
   }
-  dd {
-    @include caps(0.95rem);
+
+  @include mobile {
+    position: relative;
+    order: 2;
+    height: 340px;
+  }
+}
+
+.map-load {
+  @include caps(0.95rem);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 0.6rem 1.6rem;
+  color: var(--white);
+  @include outlined(lean(12px), var(--olive-edge), var(--stripe-dark));
+  &:hover:not(:disabled) { color: var(--lime); }
+  &:disabled { cursor: progress; }
+}
+
+.map-hints {
+  position: absolute;
+  left: 50%;
+  bottom: 0.5rem;
+  translate: -50% 0;
+  display: flex;
+  gap: 1.75rem;
+  white-space: nowrap;
+  @include caps(0.82rem, 600);
+  color: var(--white);
+  pointer-events: none;
+  b { color: var(--lime); font-weight: 700; margin-right: 0.35rem; }
+  @include mobile { display: none; }
+}
+
+// Top-left: OBJECTIVE, the diamond, the name and steps.
+.objective {
+  position: absolute;
+  top: 0.5rem;
+  left: clamp(0.5rem, 3vw, 2.5rem);
+  z-index: 1;
+  max-width: min(640px, 60%);
+  @include mobile { position: relative; left: 0; top: 0; max-width: none; order: 1; }
+}
+
+.objective-label {
+  @include caps(0.85rem);
+  display: inline-block;
+  margin-left: 4.5rem;
+  padding: 0.2rem 3rem 0.15rem 1.2rem;
+  color: #c8d47a;
+  background: var(--stripe-dark);
+  border-top: 2px solid var(--olive-dim);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.objective-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.3rem;
+}
+
+$diamond: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+
+// Nested diamonds, as the objective marker; the portrait sits inside.
+.objective-gem {
+  flex: none;
+  position: relative;
+  width: 112px;
+  height: 112px;
+  clip-path: $diamond;
+  background: var(--lime);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    clip-path: $diamond;
+    background: var(--black);
+  }
+}
+
+.objective-photo {
+  position: absolute;
+  inset: 13px;
+  clip-path: $diamond;
+  background: var(--olive-a);
+}
+
+.objective-title {
+  @include caps(clamp(1.8rem, 3.6vw, 2.8rem));
+  color: var(--lime);
+}
+
+.objective-steps {
+  margin-top: 0.35rem;
+  li {
+    position: relative;
+    padding: 0.12rem 0 0.12rem 1.25rem;
+    font-size: 1.02rem;
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0.1rem;
+      top: 0.62rem;
+      width: 7px;
+      height: 7px;
+      border: 1.5px solid var(--white);
+      transform: rotate(45deg);
+    }
+  }
+}
+
+// Top-right: the corruption-style track, one group per role.
+.service-track {
+  position: absolute;
+  top: 0.75rem;
+  right: clamp(0.5rem, 3vw, 2.5rem);
+  z-index: 1;
+  text-align: center;
+  @include mobile { position: relative; top: 0; right: 0; order: 3; text-align: left; }
+}
+
+.service-label {
+  @include caps(0.85rem);
+  display: inline-block;
+  padding: 0.25rem 1.8rem 0.2rem;
+  margin-bottom: 0.35rem;
+  color: var(--orange);
+  background: #1c1206;
+  border-top: 2px solid #5a3a10;
+  clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+}
+
+.service-bar {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+
+  a {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    background: #1e2a0c;
+    border: 1px solid #5a7a1c;
+    &:hover, &:focus-visible { border-color: var(--lime); outline: none; }
+  }
+  span {
+    width: 18px;
+    height: 11px;
+    background: #8bc83a;
+  }
+  .is-now { background: #e0281c; } // where you are now, as the red cell
+}
+
+// Right: ITEMS FOUND honeycomb.
+.items {
+  position: absolute;
+  right: clamp(0.5rem, 3vw, 2.5rem);
+  bottom: 3rem;
+  z-index: 1;
+  width: 290px;
+  @include mobile { position: relative; right: 0; bottom: 0; order: 4; }
+}
+
+.items-label {
+  @include caps(0.85rem);
+  color: var(--lime);
+  text-align: right;
+  padding: 0.2rem 0.8rem;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(90deg, transparent, var(--olive-b) 40%);
+  border-top: 2px solid var(--olive-dim);
+  @include mobile { text-align: left; background: var(--olive-b); }
+}
+
+$hex: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+
+// Four across, the next row shifted half a cell and tucked up.
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  column-gap: 8px;
+  row-gap: 0;
+  padding-left: 4px;
+
+  li:nth-child(n + 5) { translate: 31px -22px; }
+}
+
+.item {
+  @include outlined($hex, #5a6832, #11130a, 2px);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 48px;
+  color: var(--white);
+
+  &:hover,
+  &:focus-visible {
+    background: var(--lime);
     color: var(--lime);
-    text-align: right;
+    outline: none;
   }
+
+  &.is-unknown {
+    @include caps(1.4rem);
+    background: #2a2a2a;
+    &::before { background: var(--black); }
+  }
+}
+
+// ── Below the map: dossier and service record ────────────
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .profile-body {

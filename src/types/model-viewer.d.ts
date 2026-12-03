@@ -1,7 +1,7 @@
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 
 // JSX typing for the <model-viewer> custom element rendered by
-// src/components/CadViewer.tsx. Attribute names are the kebab-case HTML
+// src/components/CadViewer.tsx and MapStage.tsx. Attribute names are the kebab-case HTML
 // attributes documented at https://modelviewer.dev/docs/.
 declare global {
   namespace JSX {
@@ -16,6 +16,11 @@ declare global {
         'shadow-intensity'?: string;
         'interaction-prompt'?: string;
         exposure?: string;
+        'disable-zoom'?: boolean;
+        'environment-image'?: string;
+        'tone-mapping'?: string;
+        'min-camera-orbit'?: string;
+        'max-camera-orbit'?: string;
       };
     }
   }
